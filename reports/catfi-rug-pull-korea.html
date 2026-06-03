@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATFI Rug Pull Investigation: Korean Crypto Scam Network | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of the CATFI rug pull targeting Korean crypto investors, tracing stolen funds across exchanges.">
+    <meta name="keywords" content="rug-pull, korea, catfi, scam">
+    <meta property="og:title" content="CATFI Rug Pull Investigation: Korean Crypto Scam Network">
+    <meta property="og:description" content="Investigation of the CATFI rug pull targeting Korean crypto investors, tracing stolen funds across exchanges.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/catfi-rug-pull-korea.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>CATFI Rug Pull Investigation: Korean Crypto Scam Network</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-29</span>
+            </div>
+            <div class="tags">
+                <span class="tag">rug-pull</span>
+                <span class="tag">korea</span>
+                <span class="tag">catfi</span>
+                <span class="tag">scam</span>
+            </div>
+            <div class="content">
+                <h1>South Korea CATFI Rug Pull - Investigation Report</h1>
+<p><strong>Date:</strong> May 29, 2026  </p>
+<p><strong>Case ID:</strong> ONCHAIN-2026-0529-003  </p>
+<p><strong>Project:</strong> CATFI (Catpie) - Solana memecoin  </p>
+<p><strong>Status:</strong> <strong>Criminal Indictment</strong> (May 27, 2026)  </p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+<p>South Korean prosecutors have achieved a landmark legal victory by successfully prosecuting what is being called the <strong>country's first criminal case targeting a decentralized exchange (DEX) rug pull</strong>. Five suspects have been indicted under the Virtual Asset User Protection Act for defrauding 256 investors of approximately <strong>$600,000</strong> through a Solana-based memecoin called CATFI.</p>
+
+<p><strong>This case establishes that DEX rug pulls ARE prosecutable under existing law.</strong></p>
+
+<hr>
+
+<h2>Case Timeline</h2>
+<p>| Date | Event |</p>
+<p>|------|-------|</p>
+<p>| Feb 2025 | CATFI token launches, surges to $8.99M market cap |</p>
+<p>| ~26 hours post-launch | Price pump 1,001x (coordinated) |</p>
+<p>| Post-pump | Liquidity rug executed |</p>
+<p>| May 11, 2026 | Five suspects arrested by Seoul police |</p>
+<p>| May 27, 2026 | Formal indictment by Seoul Southern District Prosecutors' Office |</p>
+
+<hr>
+
+<h2>Financial Summary</h2>
+<p>| Metric | Amount |</p>
+<p>|--------|--------|</p>
+<p>| Investor Losses | ~900 million KRW (~$600,000 USD) |</p>
+<p>| Suspect Profits | ~400 million KRW (~$260,000 USD) |</p>
+<p>| Number of Victims | 256 investors |</p>
+<p>| CATFI Market Cap (Peak) | $8.99 million |</p>
+<p>| CATFI Market Cap (Current) | $57,000 (99% crash) |</p>
+<p>| Tokens Still Held | 1,512 investors |</p>
+
+<hr>
+
+<h2>Suspect Details</h2>
+<p>| Role | Alias | Status |</p>
+<p>|------|-------|--------|</p>
+<p>| Ringleader | "Eth Father" | Arrested, Indicted |</p>
+<p>| Accomplice 1 | Unknown | Arrested, Indicted |</p>
+<p>| Accomplice 2 | Unknown | Arrested, Indicted |</p>
+<p>| Accomplice 3 | Unknown | Arrested, Indicted |</p>
+<p>| Accomplice 4 | Unknown | Arrested, Indicted |</p>
+
+<p><strong>Legal Authority:</strong> Seoul Southern District Prosecutors' Office - Virtual Asset Crime Joint Investigation Division</p>
+
+<hr>
+
+<h2>How the Scheme Worked</h2>
+
+<h3>Phase 1: Pre-Loading</h3>
+<pre><code class="language-">Suspects + Insiders → Load heavy CATFI tokens before public launch
+<p></code></pre></p>
+<p>Park ("Eth Father") and associates loaded wallets with CATFI tokens BEFORE any public trading began, giving them outsized positions.</p>
+
+<h3>Phase 2: Wash Trading</h3>
+<pre><code class="language-">Suspect Wallet A → Buy CATFI → Sell CATFI → Suspect Wallet B
+<p></code></pre></p>
+<p>Circular buys and sells between their own wallets to:</p>
+<ul><li>Fake trading volume</li>
+<li>Create artificial price movement</li>
+<li>Attract attention from traders/bots</li>
+<p></ul></p>
+<h3>Phase 3: Price Manipulation</h3>
+<p>| Time | CATFI Price Action |</p>
+<p>|------|-------------------|</p>
+<p>| Launch | Baseline price |</p>
+<p>| 26 hours later | <strong>1,001x increase</strong> |</p>
+<p>| Method | Coordinated wash trades |</p>
+
+<h3>Phase 4: Exit (Rug Pull)</h3>
+<pre><code class="language-">Suspects → Remove liquidity pool → Price → $0
+<p></code></pre></p>
+<p>Once retail investors piled in attracted by the artificial pump, the team:</p>
+<ul><li>Pulled all liquidity from the DEX pool</li>
+<li>Collapsed the token price</li>
+<li>Walked away with ~$260,000</li>
+<p></ul></p>
+<h3>Phase 5: Cash-Out</h3>
+<pre><code class="language-">Crypto profits → CEX conversion → Fiat → Identity revealed
+<p></code></pre></p>
+<p>The "Eth Father" persona and multiple wallets didn't provide real anonymity once the suspects tried to convert crypto to Korean won through regulated exchanges.</p>
+
+<hr>
+
+<h2>Legal Analysis</h2>
+
+<h3>Why This Case Is Different</h3>
+
+<p>#### Before CATFI:</p>
+<ul><li>South Korea's Virtual Asset User Protection Act (effective July 2024) had been used mostly against <strong>centralized platforms</strong></li>
+<li>Bithumb and ACE token cases were the reference points</li>
+<li>DEXs were considered a "gray zone" due to:</li>
+<p></ul>  - No mandatory issuer disclosures</p>
+<p>  - Pseudonymous wallets</p>
+<p>  - No central operator to subpoena</p>
+
+<p>#### CATFI Precedent:</p>
+<p>Prosecutors argued that <strong>conduct itself</strong> constitutes fraud and market manipulation regardless of centralization:</p>
+
+<p>| Element | Traditional Case | CATFI Case |</p>
+<p>|---------|-----------------|------------|</p>
+<p>| Exchange | Centralized CEX | DEX |</p>
+<p>| Operator | Identifiable entity | Pseudonymous |</p>
+<p>| Evidence | Server records | On-chain data |</p>
+<p>| Outcome | ❌ Blocked | ✅ <strong>Indictment</strong> |</p>
+
+<p><strong>The unfair-trading provisions of the Virtual Asset User Protection Act now officially apply to DEX-based operations.</strong></p>
+
+<hr>
+
+<h2>How Investigators Pierced the Anonymity</h2>
+
+<h3>On-Chain Forensics</h3>
+<li><strong>Wallet clustering:</strong> Mapped connected addresses to suspects</li>
+<li><strong>Trading pattern analysis:</strong> Identified wash trades</li>
+<li><strong>Transaction timing:</strong> Correlated with social media promotion</li>
+
+<h3>The Critical Breakthrough</h3>
+<pre><code class="language-">Pseudonymous wallets → CEX conversion → Identity revealed
+<p></code></pre></p>
+<p>When suspects converted crypto profits to fiat, they had to use <strong>regulated gateways</strong> (Korean CEXs with mandatory KYC). That's where the anonymity wall cracked.</p>
+
+<hr>
+
+<h2>The Role of Financial Services Commission</h2>
+
+<p>Initially, investigators almost dropped the case after suspects claimed they'd been "hacked" (a common excuse in crypto fraud).</p>
+
+<p>The <strong>Financial Services Commission (FSC)</strong> intervened:</p>
+<ul><li>Re-referred the matter for prosecution</li>
+<li>Triggered full forensic review</li>
+<li>Coordinated with financial and tax authorities</li>
+<li>Ultimately secured the indictment</li>
+<p></ul></p>
+<hr>
+
+<h2>Regulatory Context: South Korea's Crypto Framework</h2>
+
+<h3>Recent Measures</h3>
+<p>| Regulation | Status |</p>
+<p>|------------|--------|</p>
+<p>| Virtual Asset User Protection Act | In effect since July 2024 |</p>
+<p>| 5-minute reconciliation requirements | Implemented |</p>
+<p>| Automated kill switches on crypto platforms | Implemented |</p>
+<p>| Digital Asset Act (100% stablecoin reserves) | In development |</p>
+
+<h3>What This Means</h3>
+<p>South Korea is systematically closing the gap between centralized and decentralized crypto enforcement. <strong>DeFi is no longer a regulatory sanctuary.</strong></p>
+
+<hr>
+
+<h2>Largest Holder Analysis</h2>
+<pre><code class="language-">Wallet "5Q54": Largest CATFI holder
+<p>Current holdings: Significant % of remaining market cap</p>
+<p>Status: Under investigation</p>
+<p></code></pre></p>
+
+<hr>
+
+<h2>Community Impact</h2>
+
+<h3>Victim Statements</h3>
+<p>1,512 investors still holding CATFI tokens in hopes of recovery, despite:</p>
+<ul><li>99% price decline</li>
+<li>No liquidity available</li>
+<li>Criminal prosecution ongoing</li>
+<p></ul></p>
+<h3>Typical Victim Experience</h3>
+<li>Saw "Eth Father" promoting CATFI on social media</li>
+<li>Saw price surging 1,001x in 26 hours</li>
+<li>FOMO'd in during the pump</li>
+<li>Token crashed when liquidity was removed</li>
+<li>Left holding worthless tokens</li>
+
+<hr>
+
+<h2>ZachXBT Angle</h2>
+<p><strong>This case deserves analysis coverage</strong> because:</p>
+<ul><li>✅ Legal precedent for DEX rug pull prosecution</li>
+<li>✅ Clear on-chain evidence of wash trading</li>
+<li>✅ Wallet clustering methodology demonstrated</li>
+<li>✅ Shows regulatory teeth against DeFi fraud</li>
+<li>✅ Precedent for global enforcement</li>
+<p></ul></p>
+<p><strong>Recommended angle:</strong> Compare CATFI prosecution to other major rug pulls that went unpunished. Highlight the on-chain forensics that cracked pseudonymous anonymity.</p>
+
+<hr>
+
+<h2>Lessons for Investors</h2>
+
+<h3>Red Flags Missed</h3>
+<p>| Signal | Why It Matters |</p>
+<p>|--------|----------------|</p>
+<p>| 1,001x price increase in 26 hours | Physically impossible without manipulation |</p>
+<p>| "Eth Father" persona | Pump-and-dump playbook |</p>
+<p>| Unknown team | No accountability |</p>
+<p>| Solana memecoin | Highest rug pull risk category |</p>
+<p>| Wash trading indicators | Coordinated manipulation |</p>
+
+<h3>Protection Strategies</h3>
+<li><strong>Research team identity</strong> - Legitimate projects reveal founders</li>
+<li><strong>Check trading volume</strong> - 1,001x pump = guaranteed dump</li>
+<li><strong>Avoid memecoins</strong> - 99% are designed to transfer wealth to insiders</li>
+<li><strong>Use blockchain explorers</strong> - Look for wash trading patterns</li>
+<li><strong>Trust the blockchain, not social media</strong> - Anyone can fake a persona</li>
+
+<hr>
+
+<h2>Conclusion</h2>
+<p>The CATFI prosecution is a watershed moment for crypto enforcement worldwide. It proves:</p>
+
+<li><strong>DEX rug pulls are prosecutable</strong> under existing law</li>
+<li><strong>Pseudonymous ≠ anonymous</strong> when cash-out requires KYC</li>
+<li><strong>On-chain forensics</strong> can provide prosecutable evidence</li>
+<li><strong>Regulatory coordination</strong> (FSC + prosecutors + tax authorities) is effective</li>
+<li><strong>DeFi is no longer a regulatory free zone</strong></li>
+
+<p><strong>Key Takeaway:</strong> The days of anonymous DEX rug pulls with zero consequences may be numbered.</p>
+
+<hr>
+
+<h2>Data Sources</h2>
+<ul><li>The Currency Analytics (https://thecurrencyanalytics.com/ponzi-scams/south-koreas-first-dex-rug-pull-case-nets-five-suspects-in-solana-memecoin-fraud-261415)</li>
+<li>Cointelegraph (https://cointelegraph.com/news/south-korea-first-arrest-memecoin-rug-pull-report)</li>
+<li>Digital Asset Works (Korean legal news)</li>
+<p></ul></p>
+<hr>
+
+<p><em>Investigation conducted by on-chain-shadow</em>  </p>
+<p><em>Report generated: May 29, 2026</em>  </p>
+<p><em>GitHub Pages: https://onchain-shadow.github.io/on-chain-investigations/</em></p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StakeDAO vsdCRV Investigation: Governance Exploit Analysis | On-Chain Shadow</title>
+    <meta name="description" content="Analysis of the StakeDAO vsdCRV governance exploit, including attack reconstruction and loss assessment.">
+    <meta name="keywords" content="governance, stakedao, curve, exploit">
+    <meta property="og:title" content="StakeDAO vsdCRV Investigation: Governance Exploit Analysis">
+    <meta property="og:description" content="Analysis of the StakeDAO vsdCRV governance exploit, including attack reconstruction and loss assessment.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/stakedao-vsdcrv-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>StakeDAO vsdCRV Investigation: Governance Exploit Analysis</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-28</span>
+            </div>
+            <div class="tags">
+                <span class="tag">governance</span>
+                <span class="tag">stakedao</span>
+                <span class="tag">curve</span>
+                <span class="tag">exploit</span>
+            </div>
+            <div class="content">
+                <h1>Stake DAO vsdCRV Attack Investigation Report</h1>
+
+<p><strong>Investigation Date</strong>: May 27, 2026  </p>
+<p><strong>Incident Type</strong>: Private Key Leakage Leading to Unlimited Cross-Chain Token Minting  </p>
+<p><strong>Loss Amount</strong>: ~$91,000 (Final Profit)  </p>
+<p><strong>Attacked Token</strong>: vsdCRV (Vote-Boosted sdCRV)  </p>
+<p><strong>Attack Chain</strong>: Arbitrum  </p>
+
+<hr>
+
+<h2>📋 Executive Summary</h2>
+
+<p>On May 27, 2026, the DeFi protocol Stake DAO suffered a security attack. Attackers obtained the protocol's deployer private key on the Arbitrum chain, using this key to manipulate the LayerZero cross-chain bridge configuration, minting <strong>5.4 trillion</strong> vsdCRV tokens, and exchanging a portion for 44 ETH (valued at approximately $91,000), subsequently cross-chaining to the Ethereum mainnet.</p>
+
+<p>Key Transaction Hashes:</p>
+<ul><li>Minting Transaction: <code>0x7489ec5f5dba1de6e6c92f2c0f1dd93bd4a2f307c3bd2305b2f93f569a3e5fe5</code></li>
+<li>LayerZero Configuration Change Transaction</li>
+<p></ul></p>
+<hr>
+
+<h2>🔍 Attack Vector Analysis</h2>
+
+<h3>Attack Flow</h3>
+<li><strong>Private Key Acquisition</strong>: Attackers obtained Stake DAO's Arbitrum deployer key</li>
+<li><strong>Configuration Manipulation</strong>: Used the key to reset the peer configuration of vsdCRV's LayerZero OFT contract</li>
+<li><strong>Cross-Chain Message Forgery</strong>: Sent forged cross-chain messages through a malicious peer</li>
+<li><strong>Unlimited Minting</strong>: Contract accepted forged messages, unconditionally minting 5.4 trillion vsdCRV</li>
+<li><strong>Rapid Exchange</strong>: Exchanged tokens for ETH via MetaMask public router</li>
+<li><strong>Cross-Chain Transfer</strong>: Cross-chained ETH to Ethereum mainnet</li>
+
+<h3>Timeline Analysis</h3>
+<ul><li><strong>T+0 seconds</strong>: Attacker used deployer key to reset LayerZero peer configuration</li>
+<li><strong>T+25 seconds</strong>: Malicious contract sent cross-chain message via LayerZero</li>
+<li><strong>T+25 seconds</strong>: Contract minted 5.4 trillion vsdCRV to attacker address</li>
+<li><strong>Immediately</strong>: Attacker exchanged tokens for ETH through DEXs like Uniswap</li>
+<li><strong>Subsequently</strong>: Cross-chained ETH to Ethereum mainnet</li>
+<p></ul></p>
+<h3>Technical Details</h3>
+<p>According to BlockSec analysis:</p>
+<p>&gt; "The attacker obtained the deployer key and set an arbitrary peer for vsdCRV. Using this peer, they sent a malicious message, triggering an unconditional minting of approximately 5.44T vsdCRV to the attacker address."</p>
+
+<p>According to Sodot co-founder Shalev Keren analysis:</p>
+<p>&gt; "No smart contract vulnerabilities, no LayerZero flaws. Just one private key controlling a privileged configuration function, no multisig, no delay between configuration change and on-chain minting."</p>
+
+<hr>
+
+<h2>📊 Fund Flow Analysis</h2>
+
+<p>| Step | Asset | Amount |</p>
+<p>|-----|-------|--------|</p>
+<p>| Minting | vsdCRV | 5,446,744,073,709 |</p>
+<p>| Exchange | ETH | ~44 ETH |</p>
+<p>| Cross-Chain | ETH (Arbitrum→Ethereum) | ~44 ETH |</p>
+
+<p>Stake DAO officially confirmed the attacker address and attack transaction.</p>
+
+<hr>
+
+<h2>⚠️ Systemic Risk Analysis</h2>
+
+<h3>2026 DeFi Security Landscape</h3>
+<p>This attack continues the severe security situation in the DeFi sector in 2026:</p>
+
+<ul><li><strong>April 2026</strong>: DeFi attacks resulted in <strong>$641.67 million</strong> in losses (highest monthly figure for the year)</li>
+<li><strong>Since April</strong>: Over <strong>$600 million</strong> stolen, including:</li>
+<p></ul>  - Kelp DAO: $292 million</p>
+<p>  - Drift Protocol: $285 million</p>
+<p>  - Wasabi Protocol: $45 million</p>
+
+<h3>Common Patterns</h3>
+<p>OpenZeppelin founder Manuel Aráoz commented:</p>
+<p>&gt; "I think all DeFi is insecure."</p>
+
+<p>There is a fundamental asymmetry between attackers and defenders:</p>
+<ul><li>Attackers only need to find one vulnerability</li>
+<li>Defenders must protect all possible attack surfaces</li>
+<p></ul></p>
+<h3>"Deployer Key" Risk</h3>
+<p>This attack shares similar patterns with:</p>
+<ul><li>Wasabi Protocol (April 2026): Deployer key leakage, $45 million lost across 4 chains</li>
+<li>Multiple 2026 DeFi attacks: All involving single-point-of-failure from privileged keys</li>
+<p></ul></p>
+<hr>
+
+<h2>🛡️ Community Protection Recommendations</h2>
+
+<h3>For Protocol Developers</h3>
+<li><strong>Remove Single Points of Failure</strong>: Avoid using a single private key to control critical configurations</li>
+<li><strong>Implement Timelocks</strong>: Configuration changes should require multi-signature and delay mechanisms</li>
+<li><strong>Audit Focus</strong>: Include key management and configuration permissions in security audits</li>
+<li><strong>Emergency Pause</strong>: Deploy emergency pause mechanisms to respond to key leakage</li>
+
+<h3>For Users</h3>
+<li><strong>Monitor Protocol Announcements</strong>: Follow project security alerts and official statements</li>
+<li><strong>Limit Exposure</strong>: Avoid keeping large amounts of assets in a single protocol long-term</li>
+<li><strong>Respond to Events</strong>: Immediately withdraw affected assets when hearing about security incidents</li>
+
+<hr>
+
+<h2>📝 Unique Analytical Perspective</h2>
+
+<h3>Structural Vulnerabilities in LayerZero Cross-Chain Bridges</h3>
+<p>This attack reveals potential issues in cross-chain bridge design:</p>
+
+<ul><li><strong>Cross-chain message verification depends on peer configuration</strong>: If peer is maliciously changed, the entire verification mechanism fails</li>
+<li><strong>Configuration changes without delay</strong>: Complete from configuration change to fund theft in 25 seconds</li>
+<li><strong>Single point of authority</strong>: Deployer key controls critical cross-chain configuration</li>
+<p></ul></p>
+<h3>DeFi's "False Decentralization" Dilemma</h3>
+<p>Many protocols claim "decentralization," but their actual security relies on:</p>
+<ul><li>A single private key (private key leak = protocol hacked)</li>
+<li>A single deployer (concentrated operational risk)</li>
+<li>Multisig but without delay (minimal actual protection)</li>
+<p></ul></p>
+<h3>Industry Reflection</h3>
+<p>This attack should prompt the entire industry to reflect:</p>
+<ul><li>What are we truly protecting?</li>
+<li>Does "audit passed" equal "secure"?</li>
+<li>Who should be responsible for private key leakage?</li>
+<p></ul></p>
+<hr>
+
+<h2>📚 Data Sources</h2>
+
+<ul><li><a href="https://www.theblock.co/post/402719/security-researchers-flag-ongoing-stakedao-exploit-vsdcrv" target="_blank" rel="noopener noreferrer">The Block Coverage</a></li>
+<li><a href="https://x.com/blockaid_/thread/2059573118927049152" target="_blank" rel="noopener noreferrer">Blockaid Alert</a></li>
+<li><a href="https://x.com/Phalcon_xyz/status/2059582384849506454" target="_blank" rel="noopener noreferrer">BlockSec Analysis</a></li>
+<li><a href="https://x.com/StakeDAOHQ/status/2059586800255910039" target="_blank" rel="noopener noreferrer">Stake DAO Official Statement</a></li>
+<li><a href="https://protos.com/stake-dao-hit-by-hack-as-defi-security-confidence-hits-new-low/" target="_blank" rel="noopener noreferrer">Protos Coverage</a></li>
+<p></ul></p>
+<hr>
+
+<p><strong>Investigator</strong>: Onchain Shadow  </p>
+<p><strong>OPSEC Statement</strong>: This report is based on publicly available on-chain data and media reports, all information sourced from publicly available sources.</p>
+
+<p>Disclaimer: This report is based on publicly available on-chain data and media reports for security research purposes only.</p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

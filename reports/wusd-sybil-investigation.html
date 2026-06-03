@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WUSD Sybil Investigation: Airdrop Farming & Sybil Network Exposé | On-Chain Shadow</title>
+    <meta name="description" content="Comprehensive exposé of WUSD airdrop farming through coordinated Sybil networks spanning multiple chains.">
+    <meta name="keywords" content="sybil, airdrop-farming, wusd, multi-chain">
+    <meta property="og:title" content="WUSD Sybil Investigation: Airdrop Farming & Sybil Network Exposé">
+    <meta property="og:description" content="Comprehensive exposé of WUSD airdrop farming through coordinated Sybil networks spanning multiple chains.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/wusd-sybil-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>WUSD Sybil Investigation: Airdrop Farming & Sybil Network Exposé</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-28</span>
+            </div>
+            <div class="tags">
+                <span class="tag">sybil</span>
+                <span class="tag">airdrop-farming</span>
+                <span class="tag">wusd</span>
+                <span class="tag">multi-chain</span>
+            </div>
+            <div class="content">
+                <h1>WUSD.fi GLOVE Sybil Farming Attack - Onchain Investigation Report</h1>
+
+<p><strong>Report Date</strong>: May 28, 2026  </p>
+<p><strong>Event Type</strong>: Sybil Farming Attack  </p>
+<p><strong>Loss Amount</strong>: ~$207,000 USD  </p>
+<p><strong>Attack Time</strong>: May 25, 2026 06:07 UTC  </p>
+<p><strong>Affected Chain</strong>: Ethereum Mainnet  </p>
+<p><strong>Starting Block</strong>: 25,170,426</p>
+
+<hr>
+
+<h2>I. Executive Summary</h2>
+
+<p>On May 25, 2026, the WUSD.fi protocol suffered a meticulously planned Sybil farming attack. The attacker exploited a design flaw in the protocol's reward mechanism, using EIP-7702 technology to batch-create wallet addresses for farming GLOVE token rewards, ultimately stealing approximately $207,000 from Uniswap V3 liquidity pools.</p>
+
+<p><strong>Key Findings</strong>:</p>
+<ul><li>This is the <strong>first large-scale attack using EIP-7702</strong>, marking the maturation of a new attack technique</li>
+<li>The core vulnerability lies in the lack of Sybil resistance mechanism in the <code>WUSD._englove()</code> function</li>
+<li>The attacker converted funds to 98 ETH and transferred them to the Railgun privacy protocol to increase tracing difficulty</li>
+<li>As of the report date, the WUSD.fi team has not issued any official statement</li>
+<p></ul></p>
+<hr>
+
+<h2>II. Event Overview</h2>
+
+<h3>2.1 Project Background</h3>
+
+<p>| Project Information | Details |</p>
+<p>|---------------------|---------|</p>
+<p>| Project Name | WUSD.fi / GLOVE |</p>
+<p>| Token Type | ERC-20 (WUSD, GLOVE) |</p>
+<p>| Deployment Network | Ethereum Mainnet |</p>
+<p>| Protocol Type | Stablecoin Wrapper Protocol + Incentive Reward System |</p>
+<p>| GLOVE Utility | Protocol incentive token, distributed via wrap fee buybacks |</p>
+<p>| Core Mechanism | WUSD._englove() + Glove.mintCreditless() |</p>
+
+<p><strong>GLOVE Token Economics</strong>:</p>
+<ul><li>WUSD protocol charges 1% fee on each wrap operation</li>
+<li>Fee revenue is used to purchase GLOVE tokens on the open market</li>
+<li>GLOVE is distributed as rewards to protocol participants</li>
+<li>GLOVE has a "utility credit" system where users must accumulate internal credits to sell GLOVE holdings</li>
+<p></ul></p>
+<h3>2.2 Attacker Profile</h3>
+
+<p>| Attribute | Details |</p>
+<p>|-----------|---------|</p>
+<p>| Main EOA Address | <code>0x88329A09428778F62BC0C8BAac0997864E5a57f8</code> |</p>
+<p>| GLO-USDC Pool Extraction Address | <code>0xB89F65D6c7d33A35Da7C01934e310a6f40E18A1f</code> |</p>
+<p>| GLO-USDT Pool Extraction Address | <code>0xa2Bd1A142ff49131B8CC70A332bdA0125018c324</code> |</p>
+<p>| Operation Mode | Automated batch operations, EIP-7702 contract-driven |</p>
+<p>| Current Fund Status | Converted to 98 ETH, deposited in Railgun |</p>
+
+<hr>
+
+<h2>III. Vulnerability Analysis</h2>
+
+<h3>3.1 Vulnerability Mechanism: WUSD._englove() Design Flaw</h3>
+
+<p><strong>Vulnerable Code Logic</strong>:</p>
+<pre><code class="language-">Condition 1: Wallet is a fresh wallet (new wallet)
+<p>Condition 2: wrap ≥ 100 WUSD</p>
+<p>Condition 3: Holdings &lt; 2 GLOVE</p>
+<p>→ Can call Glove.mintCreditless() to receive 2 GLOVE</p>
+<p></code></pre></p>
+
+<p><strong>Triple Absence</strong>:</p>
+<p>| Protection Measure | Status |</p>
+<p>|-------------------|--------|</p>
+<p>| Identity Check | ❌ Missing |</p>
+<p>| Rate Limit | ❌ Missing |</p>
+<p>| Sybil Detection | ❌ Missing |</p>
+
+<p><strong>Attack Viability</strong>:</p>
+<ul><li>Any new wallet address meeting the conditions can claim 2 GLOVE tokens</li>
+<li>Attackers can farm rewards infinitely by batch-creating addresses</li>
+<li>The contract code logic is completely correct, but the economic incentive design has fundamental flaws</li>
+<p></ul></p>
+<h3>3.2 Deep Analysis of EIP-7702 Attack Mechanism</h3>
+
+<p><strong>What is EIP-7702</strong>:</p>
+<p>EIP-7702 is a new feature introduced in the Ethereum Pectra upgrade, allowing Externally Owned Accounts (EOAs) to <strong>temporarily delegate execution rights to smart contracts</strong>, enabling regular wallets to operate as contracts.</p>
+
+<p><strong>Key Role in the Attack</strong>:</p>
+<pre><code class="language-">Traditional Method: Each new wallet address creation requires:
+<p>                   1. Generate private key</p>
+<p>                   2. Deploy wallet contract (or use EOA)</p>
+<p>                   3. Fund transfer</p>
+<p>                   4. Contract call</p>
+<p>                   → High cost and low efficiency per operation</p>
+
+<p>EIP-7702 Method:</p>
+<p>                   1. Deploy single helper contract</p>
+<p>                   2. Batch-delegate multiple EOA addresses via EIP-7702</p>
+<p>                   3. Automated execution of all operations within the contract</p>
+<p>                   → Significantly reduces batch operation costs, enabling scalable attacks</p>
+<p></code></pre></p>
+
+<p><strong>Technical Breakthrough</strong>:</p>
+<ul><li>The attacker only needed to deploy one EIP-7702 helper contract</li>
+<li>This contract could delegate unlimited EOA addresses to execute smart contract logic</li>
+<li>Each delegated address appeared as a "fresh wallet" to the protocol</li>
+<li>Achieved <strong>single contract, multiple addresses, large-scale</strong> Sybil farming attack</li>
+<p></ul></p>
+<p><strong>EIP-7702 Security Warning</strong>:</p>
+<p>This is another case of EIP-7702 being used for malicious purposes since the Pectra upgrade in May 2025. Phishing attacks had previously exploited this technology, resulting in $1.54M in losses.</p>
+
+<hr>
+
+<h2>IV. Attack Path Reconstruction</h2>
+
+<h3>4.1 Complete Attack Flowchart</h3>
+
+<pre><code class="language-">┌─────────────────────────────────────────────────────────────────────┐
+<p>│                         MORPHO USDT FLASH LOAN                       │</p>
+<p>│                           ($100,000+ USDT)                          │</p>
+<p>└──────────────────────────────┬──────────────────────────────────────┘</p>
+<p>                               │</p>
+<p>                               ▼</p>
+<p>┌─────────────────────────────────────────────────────────────────────┐</p>
+<p>│                    Deploy EIP-7702 Helper Contract                   │</p>
+<p>│               Contract address temporarily gains                      │</p>
+<p>│               smart contract execution capability                    │</p>
+<p>└──────────────────────────────┬──────────────────────────────────────┘</p>
+<p>                               │</p>
+<p>                               ▼</p>
+<p>┌─────────────────────────────────────────────────────────────────────┐</p>
+<p>│                     Batch Create Fresh Wallet Cluster               │</p>
+<p>│                    (Hundreds to thousands of new addresses)          │</p>
+<p>└──────────────────────────────┬──────────────────────────────────────┘</p>
+<p>                               │</p>
+<p>              ┌────────────────┼────────────────┐</p>
+<p>              ▼                ▼                ▼</p>
+<p>        ┌──────────┐    ┌──────────┐     ┌──────────┐</p>
+<p>        │Wallet #1 │    │Wallet #2 │     │Wallet #N │</p>
+<p>        │ wrap 100 │    │ wrap 100 │     │ wrap 100 │</p>
+<p>        │   WUSD   │    │   WUSD   │     │   WUSD   │</p>
+<p>        └────┬─────┘    └────┬─────┘     └────┬─────┘</p>
+<p>             │               │               │</p>
+<p>             ▼               ▼               ▼</p>
+<p>        ┌─────────────────────────────────────────┐</p>
+<p>        │       Call Glove.mintCreditless()        │</p>
+<p>        │         Each address claims 2 GLOVE      │</p>
+<p>        └─────────────────────────────────────────┘</p>
+<p>                               │</p>
+<p>                               ▼</p>
+<p>        ┌─────────────────────────────────────────┐</p>
+<p>        │          Batch Dump GLOVE to             │</p>
+<p>        │          Uniswap V3 Liquidity Pools      │</p>
+<p>        │  (GLO-USDC Pool + GLO-USDT Pool)         │</p>
+<p>        └─────────────────────────────────────────┘</p>
+<p>                               │</p>
+<p>              ┌────────────────┼────────────────┐</p>
+<p>              ▼                ▼                ▼</p>
+<p>        ┌──────────┐    ┌──────────┐     ┌──────────┐</p>
+<p>        │-11,702   │    │ -8,079   │     │  Profit  │</p>
+<p>        │  USDC    │    │  USDT    │     │ Aggregation</p>
+<p>        └──────────┘    └──────────┘     └────┬─────┘</p>
+<p>                                               │</p>
+<p>                                               ▼</p>
+<p>                                      ┌─────────────────┐</p>
+<p>                                      │   Repay Morpho  │</p>
+<p>                                      │   Flash Loan    │</p>
+<p>                                      └─────────────────┘</p>
+<p>                                               │</p>
+<p>                                               ▼</p>
+<p>                                      ┌─────────────────┐</p>
+<p>                                      │   Convert to ETH│</p>
+<p>                                      │   (~98 ETH)     │</p>
+<p>                                      └─────────────────┘</p>
+<p>                                               │</p>
+<p>                                               ▼</p>
+<p>                                      ┌─────────────────┐</p>
+<p>                                      │    Railgun      │</p>
+<p>                                      │  (Privacy)      │</p>
+<p>                                      └─────────────────┘</p>
+<p></code></pre></p>
+
+<h3>4.2 Detailed Timeline</h3>
+
+<p>| Time (UTC) | Block Height | Event Description |</p>
+<p>|------------|--------------|-------------------|</p>
+<p>| 06:07:59 | 25,170,426 | Attacker initiates first Morpho USDT flash loan |</p>
+<p>| 06:08-06:15 | ~25,170,426- | EIP-7702 contract deployment, batch wallet creation |</p>
+<p>| 06:08-06:15 | ~25,170,426- | Loop wrap/unwrap operations, mass mintCreditless calls |</p>
+<p>| 06:08-06:15 | ~25,170,426- | GLOVE tokens batch minted and sold |</p>
+<p>| 06:08-06:15 | ~25,170,426- | GLO-USDC pool loses 11,702 USDC |</p>
+<p>| 06:08-06:15 | ~25,170,426- | GLO-USDT pool loses 8,079 USDT |</p>
+<p>| 06:15 | ~ | Repay Morpho flash loan principal + interest |</p>
+<p>| 06:15 | ~ | Profit aggregation to attacker main address |</p>
+<p>| 06:15 | ~ | Converted to ~98 ETH |</p>
+<p>| 06:54:52 | ~ | ExVul security researcher first public warning |</p>
+<p>| 08:38:05 | ~ | PeckShield confirms attack, publishes complete analysis |</p>
+<p>| 08:38+ | ~ | 98 ETH transferred to Railgun privacy protocol |</p>
+
+<h3>4.3 Fund Flow Tracking</h3>
+
+<p><strong>Initial Fund Source</strong>:</p>
+<p>| Source | Amount | Nature |</p>
+<p>|--------|--------|--------|</p>
+<p>| Morpho USDT Flash Loan | $100,000+ | Flash loan (repaid within single transaction) |</p>
+<p>| Attacker Own Funds | Small amount of ETH | Initial Gas fees |</p>
+
+<p><strong>Lost Asset Details</strong>:</p>
+<p>| Asset | Amount | Source Pool | Extraction Address |</p>
+<p>|-------|--------|-------------|-------------------|</p>
+<p>| USDC | 11,702.083968 | Uniswap V3 GLO-USDC | <code>0xB89F65D6c7d33A35Da7C01934e310a6f40E18A1f</code> |</p>
+<p>| USDT | 8,079.161526 | Uniswap V3 GLO-USDT | <code>0xa2Bd1A142ff49131B8CC70A332bdA0125018c324</code> |</p>
+<p>| <strong>Total</strong> | <strong>~19,781.24</strong> | Stablecoin Value | - |</p>
+
+<p><strong>Fund Aggregation and Mixing</strong>:</p>
+<pre><code class="language-">GLO-USDC Pool Extraction Address ─┐
+<p>                                   ├──▶ Attacker Main EOA ──▶ Convert to 98 ETH ──▶ Railgun</p>
+<p>GLO-USDT Pool Extraction Address ─┘</p>
+<p></code></pre></p>
+
+<p><strong>Railgun Transfer Records</strong>:</p>
+<ul><li>Amount: ~98 ETH (worth approximately $207,000)</li>
+<li>Time: Shortly after PeckShield confirmation</li>
+<li>Purpose: Anonymize transactions via zero-knowledge proofs, sever chain tracking</li>
+<p></ul></p>
+<hr>
+
+<h2>V. Sybil Wallet Network Analysis</h2>
+
+<h3>5.1 Attack Scale Estimation</h3>
+
+<p>Based on attack revenue and single reward (2 GLOVE) estimation:</p>
+<pre><code class="language-">Total Loss ≈ $207,000
+<p>Single Wrap Fee ≈ 1% × 100 WUSD = 1 WUSD ≈ $1</p>
+<p>Per Cycle Cost ≈ gas fees + wrap fee</p>
+<p>Per Cycle Revenue ≈ 2 GLOVE × GLOVE price</p>
+
+<p>Conservative estimate: Hundreds to thousands of Fresh Wallet addresses involved</p>
+<p></code></pre></p>
+
+<h3>5.2 Wallet Cluster Characteristics</h3>
+
+<p>| Characteristic | Description |</p>
+<p>|---------------|-------------|</p>
+<p>| Address Type | EIP-7702 Delegated EOA |</p>
+<p>| Creation Time | Within attack window (~06:07-06:15 UTC) |</p>
+<p>| Lifecycle | Single-use (abandoned after attack) |</p>
+<p>| GLOVE Holdings | All sold after attack |</p>
+<p>| Correlation | Shared same EIP-7702 helper contract |</p>
+
+<h3>5.3 EIP-7702 Contract Address</h3>
+
+<p>Based on public onchain analysis, the attacker's deployed EIP-7702 helper contract:</p>
+<ul><li>Function: Batch management of delegated EOA addresses</li>
+<li>Permissions: Temporarily obtained EOA execution rights</li>
+<li>Status: Possibly abandoned or destroyed after attack</li>
+<p></ul></p>
+<hr>
+
+<h2>VI. Flash Loan Path Analysis</h2>
+
+<h3>6.1 Morpho USDT Flash Loan Mechanism</h3>
+
+<p><strong>Morpho Protocol Features</strong>:</p>
+<ul><li>Optimization lending market based on Aave V3</li>
+<li>Supports flash loans, no collateral required</li>
+<li>Atomic transaction guarantee</li>
+<p></ul></p>
+<p><strong>Flash Loan Workflow</strong>:</p>
+<pre><code class="language-">1. Attack contract borrows USDT from Morpho
+<p>         ↓</p>
+<li>Execute attack operations within the same transaction</li>
+<p>   - wrap WUSD</p>
+<p>   - mintCreditless</p>
+<p>   - swap GLOVE for stablecoins</p>
+<p>         ↓</p>
+<li>Repay USDT principal + fees</li>
+<p>         ↓</p>
+<li>Transaction succeeds, profit goes to attacker</li>
+<p>   OR</p>
+<p>   Transaction fails/rolls back, Morpho funds untouched</p>
+<p></code></pre></p>
+
+<h3>6.2 Complete Attack-Repayment Path</h3>
+
+<p>| Step | Operation | Amount |</p>
+<p>|------|-----------|--------|</p>
+<p>| 1 | Borrow Morpho USDT | +$100,000+ |</p>
+<p>| 2 | wrap WUSD (loop N times) | -$N WUSD |</p>
+<p>| 3 | mintCreditless (loop N times) | +2N GLOVE |</p>
+<p>| 4 | swap GLOVE → USDC/USDT | Sell all GLOVE |</p>
+<p>| 5 | Extract liquidity from GLO pools | +$207,000 |</p>
+<p>| 6 | Repay Morpho USDT + fee | -$100,000+ |</p>
+<p>| 7 | Net profit aggregation | +$207,000-$100,000 |</p>
+
+<hr>
+
+<h2>VII. GLOVE Token Economic Impact</h2>
+
+<h3>7.1 Immediate Market Impact</h3>
+
+<p>| Impact Dimension | Description |</p>
+<p>|------------------|-------------|</p>
+<p>| Price Impact | GLOVE token price pressured by massive selling |</p>
+<p>| Liquidity Impact | GLO-USDC and GLO-USDT pool liquidity significantly decreased |</p>
+<p>| LP Loss | Liquidity provider positions damaged by impermanent loss + pool draining |</p>
+<p>| Protocol Trust | Reward mechanism vulnerability exposed, protocol credibility damaged |</p>
+
+<h3>7.2 Long-term Token Economics Impact</h3>
+
+<p>| Item | Assessment |</p>
+<p>|------|------------|</p>
+<p>| GLOVE Token Price | Faces selling pressure short-term, depends on protocol fix long-term |</p>
+<p>| Protocol TVL | Liquidity providers may withdraw funds |</p>
+<p>| Incentive Mechanism | Requires redesign with Sybil resistance |</p>
+<p>| Community Trust | WUSD.fi non-responsive as of report date affects trust recovery |</p>
+
+<h3>7.3 Industry Trend Correlation</h3>
+
+<p>2026 DeFi Security Landscape:</p>
+<ul><li>As of report date, DeFi exploit cumulative losses: ~$770M+</li>
+<li>May became a high-incident period for liquidity layer attacks</li>
+<li>Incentive paths and internal accounting becoming new attack vectors</li>
+<li>Traditional code audits cannot cover economic incentive design flaws</li>
+<p></ul></p>
+<hr>
+
+<h2>VIII. Security Warnings and Recommendations</h2>
+
+<h3>8.1 Vulnerability Root Cause Summary</h3>
+
+<p>| Dimension | Issue |</p>
+<p>|-----------|-------|</p>
+<p>| Code Level | Contract logic correct, no typical vulnerabilities |</p>
+<p>| Design Level | WUSD._englove() lacks Sybil resistance |</p>
+<p>| Economic Level | mintCreditless has no frequency limit/identity verification |</p>
+<p>| Audit Level | Routine audits don't test economic incentive paths |</p>
+
+<h3>8.2 Protocol Security Recommendations</h3>
+
+<p><strong>Immediate Actions</strong>:</p>
+<li>Pause Glove.mintCreditless() functionality</li>
+<li>Implement wallet history correlation detection</li>
+<li>Add per-address claim frequency limits</li>
+<li>Introduce onchain identity verification (e.g., WorldID)</li>
+
+<p><strong>Long-term Improvements</strong>:</p>
+<li>Economic incentive design requires special audits</li>
+<li>Introduce TWAP price oracle to prevent flash loan manipulation</li>
+<li>Establish real-time anomaly monitoring and alerting system</li>
+<li>Consider decentralized emergency pause mechanism</li>
+
+<h3>8.3 User Risk Warnings</h3>
+
+<p>| Risk Type | Description |</p>
+<p>|-----------|-------------|</p>
+<p>| LP Risk | Liquidity providers in attacked pools lost assets |</p>
+<p>| Exposure Risk | Users holding GLOVE tokens face selling pressure |</p>
+<p>| Trust Risk | Protocol non-response may indicate Rug Pull |</p>
+<p>| Recovery Risk | Funds have entered Railgun, recovery extremely unlikely |</p>
+
+<hr>
+
+<h2>IX. Evidence Sources</h2>
+
+<h3>9.1 Onchain Data Sources</h3>
+
+<p>| Source | Link/Notes |</p>
+<p>|--------|------------|</p>
+<p>| Etherscan | API Key: 2WASDAKWI6H5S1HJNS4V4RYZNBHW2QUCFA |</p>
+<p>| PeckShield Alert | https://twitter.com/PeckShieldAlert |</p>
+<p>| ExVul Research | https://twitter.com/ExVul_ |</p>
+<p>| Lookonchain | https://m.lookonchain.com/feeds/57616 |</p>
+
+<h3>9.2 Security Company Confirmations</h3>
+
+<p>| Company | Status | Source |</p>
+<p>|---------|--------|--------|</p>
+<p>| ExVul | First public warning | X/Twitter |</p>
+<p>| PeckShield | Confirmed and tracking | X/Twitter Alert |</p>
+<p>| SlowMist | Added to hack database | Hack Archives |</p>
+
+<h3>9.3 News Sources</h3>
+
+<p>| Source | Link |</p>
+<p>|--------|------|</p>
+<p>| Live Bitcoin News | https://www.livebitcoinnews.com/wusd-fi-sybil-farming-attack-drains-200k-from-glove-pools/ |</p>
+<p>| CoinAlert News | https://coinalertnews.com/news/2026/05/27/defi-exploits-glove-stakedao |</p>
+<p>| CoinFi | https://www.coinfi.com/news/1812793/wusdfi-sybil-farming-attack-drains-200k-from-glove-pools |</p>
+<p>| Crypto Adventure | https://coinstats.app/news/21f76ad1f0bcf1a49e26ef5b33f5a896986db9aaaef63be7d0f8ca08f952adc1_WUSDGLOVE-Exploit-Drains-207K-Before-Funds-Move-Into-Railgun |</p>
+<p>| OurCryptoTalk | https://ourcryptotalk.com/news/glove-exploit-wusd-fi-200k-sybil-attack |</p>
+
+<hr>
+
+<h2>X. Appendices</h2>
+
+<h3>Appendix A: Key Address Summary</h3>
+
+<p>| Address Purpose | Address |</p>
+<p>|-----------------|---------|</p>
+<p>| Attacker Main EOA | <code>0x88329A09428778F62BC0C8BAac0997864E5a57f8</code> |</p>
+<p>| GLO-USDC Pool Extraction | <code>0xB89F65D6c7d33A35Da7C01934e310a6f40E18A1f</code> |</p>
+<p>| GLO-USDT Pool Extraction | <code>0xa2Bd1A142ff49131B8CC70A332bdA0125018c324</code> |</p>
+<p>| Target Contract | <code>0x068e3563b1c19590f822c0e13445c4fa1b9eefa5</code> |</p>
+
+<h3>Appendix B: Attack Statistics</h3>
+
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| Attack Duration | ~8 minutes |</p>
+<p>| Attack Block Range | 25,170,426+ |</p>
+<p>| GLO-USDC Pool Loss | 11,702.083968 USDC |</p>
+<p>| GLO-USDT Pool Loss | 8,079.161526 USDT |</p>
+<p>| Total Stablecoin Loss | ~19,781.24 |</p>
+<p>| ETH Equivalent | ~98 ETH |</p>
+<p>| Final Loss | ~$207,000 |</p>
+
+<hr>
+
+<p><strong>Disclaimer</strong>: This report is based on publicly available on-chain data and third-party sources for informational purposes only. The analysis and recommendations in this report should not be construed as legal or investment advice.</p>
+
+<p><strong>Report Generation Date</strong>: May 28, 2026</p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

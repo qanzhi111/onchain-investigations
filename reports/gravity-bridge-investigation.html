@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravity Bridge Investigation: Cross-Chain Bridge Exploit Analysis | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of the Gravity Bridge cross-chain exploit, analyzing the attack on Cosmos IBC bridge infrastructure.">
+    <meta name="keywords" content="bridge, cosmos, gravity-bridge, exploit">
+    <meta property="og:title" content="Gravity Bridge Investigation: Cross-Chain Bridge Exploit Analysis">
+    <meta property="og:description" content="Investigation of the Gravity Bridge cross-chain exploit, analyzing the attack on Cosmos IBC bridge infrastructure.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/gravity-bridge-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>Gravity Bridge Investigation: Cross-Chain Bridge Exploit Analysis</h1>
+            <div class="meta">
+                <span class="date">📅 2025-06-03</span>
+            </div>
+            <div class="tags">
+                <span class="tag">bridge</span>
+                <span class="tag">cosmos</span>
+                <span class="tag">gravity-bridge</span>
+                <span class="tag">exploit</span>
+            </div>
+            <div class="content">
+                <h1>Gravity Bridge Key Compromise Incident Investigation Report</h1>
+
+<p><strong>Date:</strong> May 30, 2026 (Publicly Disclosed June 1)  </p>
+<p><strong>Loss Amount:</strong> ~$5.4M  </p>
+<p><strong>Attack Type:</strong> Validator Signing Key Leak (Not Smart Contract Vulnerability)  </p>
+<p><strong>Status:</strong> Team Suspended Operations</p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+
+<p>Gravity Bridge is a cross-chain protocol connecting Ethereum and Cosmos ecosystems. On May 30, 2026, attackers extracted approximately $5.4 million in digital assets using leaked validator signing keys.</p>
+
+<p>This is the fourth major cross-chain security incident in the first week of June 2026, once again highlighting the <strong>fatal risks of centralized signing key management</strong>.</p>
+
+<hr>
+
+<h2>Asset Loss Breakdown</h2>
+
+<p>| Asset Type | Quantity | Value |</p>
+<p>|------------|----------|-------|</p>
+<p>| USDC | ~$4,300,000 | $4.3M |</p>
+<p>| WETH | 274 tokens | ~$553,000 |</p>
+<p>| USDT | ~$434,000 | $434K |</p>
+<p>| PAXG | 14.16 tokens | ~$64,000 |</p>
+<p>| <strong>Total</strong> | | <strong>~$5,400,000</strong> |</p>
+
+<hr>
+
+<h2>Attack Characteristics Analysis</h2>
+
+<h3>Key Findings</h3>
+
+<li><strong>Not Smart Contract Vulnerability</strong>: On-chain analysts confirmed this was a <strong>validator signing key leak</strong>, not a contract code issue</li>
+<li><strong>Bridge Operations Suspended</strong>: Team has instructed all validators to stop running validators and coordinators</li>
+<li><strong>Staggering TVL Ratio</strong>: Pre-incident TVL was approximately $11.5M, with nearly half lost in this incident</li>
+
+<h3>Fund Flow Tracking</h3>
+
+<p>| Stage | Details |</p>
+<p>|-------|---------|</p>
+<p>| Attacker Retention | ~2,102 ETH (~$4.23M) |</p>
+<p>| Money Laundering Channels | ChangeNow, Binance |</p>
+<p>| Timeline | May 30 attack → June 1 public disclosure |</p>
+
+<hr>
+
+<h2>Cross-Chain Bridge Attack Trends: 2026 Data</h2>
+
+<p>According to PeckShield statistics, 2026 has seen <strong>14 major cross-chain bridge attacks</strong> with cumulative losses of <strong>$340.7M</strong>:</p>
+
+<p>| Rank | Project | Amount | Date |</p>
+<p>|------|---------|--------|------|</p>
+<p>| 1 | KelpDAO | $293M | April |</p>
+<p>| 2 | Drift Protocol | $285M | April |</p>
+<p>| 3 | DxSale | $7.3M | June |</p>
+<p>| 4 | Gravity Bridge | $5.4M | May |</p>
+<p>| 5 | Alephium Bridge | $815K | May |</p>
+
+<hr>
+
+<h2>Gravity Bridge vs Other Bridge Attacks Comparison</h2>
+
+<p>| Dimension | Gravity Bridge | Typical Smart Contract Attack |</p>
+<p>|-----------|----------------|-------------------------------|</p>
+<p>| Vulnerability Type | Key Leak | Code Vulnerability |</p>
+<p>| Defense Method | Traditional Security (HSM, MPC) | Formal Verification, Code Audit |</p>
+<p>| Responsible Party | Centralized Operator | Smart Contract Code |</p>
+<p>| Impact Scope | Controllable (suspend operations) | Difficult to modify after deployment |</p>
+
+<hr>
+
+<h2>Security Warnings</h2>
+
+<h3>Key Management is the Fatal Weakness of Cross-Chain</h3>
+
+<p>Gravity Bridge incident proves:</p>
+
+<li><strong>MPC/HSM is Not a Silver Bullet</strong>: Even with multi-signature schemes, key management processes can still be compromised</li>
+<li><strong>Insufficient Validator Decentralization</strong>: "Validator signing keys" suggest relatively centralized signing mechanisms may exist</li>
+<li><strong>TVL and Security Mismatch</strong>: $11.5M TVL supporting $5.4M in key assets creates disproportionate risk exposure</li>
+
+<h3>User Self-Protection Recommendations</h3>
+
+<ul><li>Be cautious when using bridges where bridge TVL &gt; protocol TVL</li>
+<li>Do not store long-term held assets in bridge contracts</li>
+<li>Monitor protocol validator count and governance structure</li>
+<p></ul></p>
+<hr>
+
+<h2>Data Sources</h2>
+
+<ul><li>Sina Finance: https://finance.sina.com.cn/stock/usstock/summary/2026-06-01/doc-inhzwpyp8549134.shtml</li>
+<li>Crypto Gazette: https://cryptogazette.com/crypto-bridge-hacks-340-million-2026/</li>
+<p></ul></p>
+<hr>
+
+<h2>Event Progress</h2>
+
+<ul><li>✅ Team confirmed key leak (ruled out contract vulnerability)</li>
+<li>✅ All bridge operations suspended</li>
+<li>⚠️ Validators have stopped working</li>
+<li>⚠️ Asset tracking in progress, ChangeNow and Binance may assist with freezing</li>
+<li>❌ Full incident report not yet published</li>
+<p></ul></p>
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squid Router Module Investigation: Cross-Chain Bridge Vulnerability | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of a vulnerability in the Squid Router module affecting cross-chain bridge operations.">
+    <meta name="keywords" content="bridge, cross-chain, squid-router, vulnerability">
+    <meta property="og:title" content="Squid Router Module Investigation: Cross-Chain Bridge Vulnerability">
+    <meta property="og:description" content="Investigation of a vulnerability in the Squid Router module affecting cross-chain bridge operations.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/squid-router-module-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>Squid Router Module Investigation: Cross-Chain Bridge Vulnerability</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-28</span>
+            </div>
+            <div class="tags">
+                <span class="tag">bridge</span>
+                <span class="tag">cross-chain</span>
+                <span class="tag">squid-router</span>
+                <span class="tag">vulnerability</span>
+            </div>
+            <div class="content">
+                <h1>SquidRouterModule Safe Wallet Vulnerability Investigation Report</h1>
+
+<p><strong>Investigation Date</strong>: May 26, 2026  </p>
+<p><strong>Event Nature</strong>: Safe Wallet Module Vulnerability Exploitation  </p>
+<p><strong>Loss Amount</strong>: $3,200,000  </p>
+<p><strong>Affected Wallets</strong>: 86 Gnosis Safes  </p>
+<p><strong>Attack Chain</strong>: Ethereum + Base  </p>
+
+<hr>
+
+<h2>📋 Event Overview</h2>
+
+<p>On May 26, 2026, blockchain security company Blockaid detected a sustained attack targeting the SquidRouterModule contract. Within approximately 2 hours, the attacker stole a total of <strong>$3.2 million</strong> in cryptocurrency assets from 86 Gnosis Safe wallets.</p>
+
+<p>After converting funds through attacker-controlled Uniswap V3 pools to DAI, all assets were consolidated and transferred to a single wallet address. PeckShield confirmed that the attacker initially received 2.1 ETH from Tornado Cash as startup capital.</p>
+
+<p><strong>Attacker Wallet</strong>: <code>0xA447...54859</code></p>
+
+<hr>
+
+<h2>🔍 Attack Methodology Analysis</h2>
+
+<h3>Attack Flow</h3>
+<li><strong>Vulnerability Identification</strong>: The attacker discovered a design flaw in the <code>executeSameChainActions()</code> function of the SquidRouterModule contract</li>
+<li><strong>Authorization Acquisition</strong>: Victim Safe wallets added the malicious contract as a "Trusted Safe Module"</li>
+<li><strong>Permission Abuse</strong>: This module can control arbitrary tokens in the Safe wallet without signatures</li>
+<li><strong>Exchange Laundering</strong>: Stolen tokens were swapped via Uniswap V3 to nearly worthless malicious token "u"</li>
+<li><strong>Fund Aggregation</strong>: All valuable assets were ultimately converted to DAI and aggregated to the attacker's wallet</li>
+
+<h3>Core Vulnerability</h3>
+<p>According to Squid's official statement:</p>
+<p>&gt; "The root cause of the vulnerability was that a third-party module erroneously assumed that a publicly visible constant string was sufficient to represent 'safe'. If you pass this string (which is publicly available), you can execute arbitrary call data and steal funds arbitrarily."</p>
+
+<h3>Victim Behavior</h3>
+<p>Victim Safe wallets added SquidRouterModule as a "Trusted Safe Module". This authorization was intended to allow the contract to perform certain operations on behalf of the Safe, but the design flaw in this contract made it exploitable.</p>
+
+<hr>
+
+<h2>📊 Fund Flow Analysis</h2>
+
+<p>| Step | Asset | Status |</p>
+<p>|------|-------|--------|</p>
+<p>| Victim Safe | Various ERC-20 tokens | Stolen |</p>
+<p>| Transit | Malicious token "u" | Worthless |</p>
+<p>| Aggregation | ~$3.07M DAI | Attacker controlled |</p>
+<p>| Initial Funds | 2.1 ETH (Tornado Cash) | Attacker source |</p>
+
+<p>According to Global Ledger analysis, approximately <strong>$5.86M</strong> remains scattered across the following wallets, unused:</p>
+<ul><li><code>0xc3...9100</code>: 1,169.96 ETH (~$2.74M)</li>
+<li><code>0x61...2d1c</code>: 1,222.12 ETH (~$2.86M)</li>
+<li><code>0x0c...7836</code>: 0.44 ETH (~$1K)</li>
+<li><code>bc1q...x0yt</code>: 3.15 BTC (~$257.6K)</li>
+<p></ul></p>
+<hr>
+
+<h2>⚠️ Relationship with Squid Protocol</h2>
+
+<h3>Squid Official Statement</h3>
+<p>⚠️ <strong>This is NOT a Squid protocol security incident</strong></p>
+
+<p>&gt; "This is a third-party SquidRouterModule being exploited, not our protocol's Router contract."</p>
+
+<p>&gt; "The affected contract used our name but is not our code."</p>
+
+<h3>Safe Labs Confirmation</h3>
+<p>Safe Labs CEO Rahul Rumalla stated:</p>
+<ul><li>Preliminary investigation indicates affected accounts were not operated through the official Safe Wallet product</li>
+<li>This malicious module had previously been flagged by Blockaid and included in the Safe Shield risk detection framework</li>
+<p></ul></p>
+<hr>
+
+<h2>🛡️ Community Protection Recommendations</h2>
+
+<h3>For Safe Users</h3>
+<li><strong>Module Authorization Caution</strong>: Carefully review any third-party Safe modules</li>
+<li><strong>Verify Contract Source</strong>: Ensure modules come from trusted developers</li>
+<li><strong>Check Module Permissions</strong>: Understand what the module can do once authorized</li>
+<li><strong>Use Safe Shield</strong>: Enable protection services provided by security vendors like Blockaid</li>
+
+<h3>For Protocol Developers</h3>
+<li><strong>Security Assumptions</strong>: Do not assume publicly visible strings or constants prove "safety"</li>
+<li><strong>Principle of Least Privilege</strong>: Grant only necessary permissions</li>
+<li><strong>Security Audits</strong>: Third-party integrations should undergo independent audits</li>
+
+<hr>
+
+<h2>📝 Unique Analysis Perspective</h2>
+
+<h3>Risks of "Third-Party Modules"</h3>
+<p>This attack reveals systemic risks of "third-party dependencies" in the DeFi ecosystem:</p>
+
+<ul><li><strong>Naming Confusion</strong>: Malicious contracts use names of legitimate projects, causing users to misjudge</li>
+<li><strong>Trust Transference</strong>: Users trust Safe wallets, but modules trusted by Safe may not be trustworthy</li>
+<li><strong>Responsibility Vacuum</strong>: When third-party modules are exploited, liability attribution is unclear</li>
+<p></ul></p>
+<h3>Gnosis Safe's "Trusted Module" Mechanism</h3>
+<p>The Safe wallet's "Trusted Safe Module" mechanism has good intentions:</p>
+<ul><li>Allows authorized contracts to execute operations on behalf of the wallet</li>
+<li>Supports automated strategies and cross-chain functionality</li>
+<li>Improves usability</li>
+<p></ul></p>
+<p>But this also brings risks:</p>
+<ul><li>Module gains full control</li>
+<li>Consequences are severe once abused</li>
+<li>Users find it difficult to assess module security</li>
+<p></ul></p>
+<h3>2026 DeFi Attack Patterns</h3>
+<ul><li>April attack losses: $641.67 million</li>
+<li>May to date: $198 million+</li>
+<li>Pattern: Smart contract vulnerabilities giving way to operational key leaks and third-party dependency issues</li>
+<p></ul></p>
+<hr>
+
+<h2>📚 Data Sources</h2>
+
+<ul><li><a href="https://twitter.com/blockaid_/status" target="_blank" rel="noopener noreferrer">Blockaid Alert</a></li>
+<li><a href="https://twitter.com/PeckShieldAlert/status" target="_blank" rel="noopener noreferrer">PeckShield Alert</a></li>
+<li><a href="https://twitter.com/squidrouter/status" target="_blank" rel="noopener noreferrer">Squid Official Statement</a></li>
+<li><a href="https://blog.globalledger.io/blog/trustedvolumes-hack-2026" target="_blank" rel="noopener noreferrer">Global Ledger Analysis</a></li>
+<li><a href="https://beincrypto.com/squid-disowns-3-2m-squidroutermodule-exploit/" target="_blank" rel="noopener noreferrer">BeInCrypto Report</a></li>
+<p></ul></p>
+<hr>
+
+<p><strong>Investigator</strong>: Onchain Shadow  </p>
+<p><strong>OPSEC Statement</strong>: This report is based on publicly available on-chain data and media reports. All information comes from public sources.</p>
+
+<hr>
+
+<p><strong>Disclaimer</strong>: This report is based on publicly available on-chain data and media reports for security research purposes only.</p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

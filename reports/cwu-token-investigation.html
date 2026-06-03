@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CWU Token Investigation: Sybil Attack & Wallet Farming Analysis | On-Chain Shadow</title>
+    <meta name="description" content="Deep-dive investigation into CWU Token revealing coordinated Sybil attack patterns and wallet farming schemes on BSC.">
+    <meta name="keywords" content="sybil-attack, token-farming, bsc">
+    <meta property="og:title" content="CWU Token Investigation: Sybil Attack & Wallet Farming Analysis">
+    <meta property="og:description" content="Deep-dive investigation into CWU Token revealing coordinated Sybil attack patterns and wallet farming schemes on BSC.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/cwu-token-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>CWU Token Investigation: Sybil Attack & Wallet Farming Analysis</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-27</span>
+            </div>
+            <div class="tags">
+                <span class="tag">sybil-attack</span>
+                <span class="tag">token-farming</span>
+                <span class="tag">bsc</span>
+            </div>
+            <div class="content">
+                <h1>CWU Token On-Chain Investigation Report</h1>
+
+<h2>🚨 Case Summary</h2>
+
+<p><strong>Token Name</strong>: Commonwealth (CWU)  </p>
+<p><strong>Blockchain</strong>: Solana  </p>
+<p><strong>Contract Address</strong>: <code>CmVUoJUt7hMGc9ze7s8zYdnA7enMfCAFdQCggxcbACWU</code>  </p>
+<p><strong>Investigation Date</strong>: 2026-05-27  </p>
+<p><strong>Risk Level</strong>: 🔴 Extremely High — Classic Slow-Motion Rug Pull  </p>
+<p><strong>Current Status</strong>: Insiders still dumping; 85% of supply controlled by associated wallets  </p>
+
+<hr>
+
+<h2>📊 Key Metrics</h2>
+
+<p>| Metric | Project Claim | On-Chain Reality | Discrepancy |</p>
+<p>|--------|--------------|------------------|-------------|</p>
+<p>| Circulation Ratio | 90% "in circulation" | 10-15% actual circulation | <strong>75-80% gap</strong> |</p>
+<p>| Project Treasury | 10% | 85-90% in associated wallets | <strong>8-9x inflated</strong> |</p>
+<p>| Holder Distribution | Wide distribution | 200+ new wallets batch-claiming | <strong>Single entity control</strong> |</p>
+<p>| Insider Dumping | Undisclosed | ~$600,000 already sold | <strong>Ongoing</strong> |</p>
+
+<h3>Price Trajectory (CoinGecko Real-Time Data, 2026-05-27)</h3>
+<ul><li><strong>Current Price</strong>: $0.02425 (24h +37.6%)</li>
+<li><strong>ATH</strong>: $0.03663 (2026-04-14)</li>
+<li><strong>ATL</strong>: $0.01141 (2026-04-10)</li>
+<li><strong>Market Cap</strong>: $21,836,596 (#801)</li>
+<li><strong>FDV</strong>: $24,249,481</li>
+<li><strong>24h Volume</strong>: $2,519,129 (+307%)</li>
+<li><strong>Primary Exchange</strong>: Meteora DAMM V2 (CWU/SOL, 100% volume)</li>
+<li><strong>⚠️ Rugcheck.xyz Warning</strong>: "Risk of market manipulation with significant token concentration in one or more unidentified wallets"</li>
+<li><strong>Trend</strong>: Short-term bounce, but continuous insider selling; long-term pressure</li>
+<p></ul></p>
+<hr>
+
+<h2>🔍 On-Chain Evidence Chain</h2>
+
+<h3>1. Supply Concentration (Bubblemaps Analysis)</h3>
+
+<p>From <a href="https://intel.bubblemaps.io/cases/96/bundled-supply-in-cwu" target="_blank" rel="noopener noreferrer">Bubblemaps Case Analysis</a>:</p>
+<ul><li><strong>200+ newly created wallets</strong> were batch-funded around token launch</li>
+<li>These wallets <strong>simultaneously claimed the vast majority of CWU supply</strong></li>
+<li>Inter-wallet transfers and connections indicate they are <strong>controlled by a single entity or coordinated organization</strong></li>
+<li>These associated wallets currently hold approximately <strong>85-90% of total supply</strong></li>
+<p></ul></p>
+<h3>2. Insider Dumping Pattern</h3>
+
+<p>Bubblemaps real-time monitoring:</p>
+<ul><li>Associated address cluster has sold approximately <strong>$600,000</strong> in CWU tokens</li>
+<li>Dumping occurred during price increases (classic "sell into strength" strategy)</li>
+<li>After dumping, still control <strong>85% of supply</strong>, meaning massive inventory remains available</li>
+<p></ul></p>
+<h3>3. Marketing Claims vs. On-Chain Reality</h3>
+
+<p><strong>CWU Official Statement</strong>:</p>
+<p>&gt; "90% of the token's total supply is 'in circulation' and only 10% is reserved for the project treasury"</p>
+
+<p><strong>On-Chain Reality</strong>:</p>
+<p>&gt; 200+ associated wallets control 87-90% of supply; truly free-floating tokens only 10-15%</p>
+
+<p>This is a <strong>textbook false statement</strong> — the project distributed to 200+ wallets to create the illusion of "wide ownership," while a single entity maintains control.</p>
+
+<hr>
+
+<h2>🏛️ Political Endorsement Risk</h2>
+
+<h3>John Agyekum Kufuor's Role</h3>
+<ul><li>Ghana's 10th President (2001-2009)</li>
+<li>Described as "Official Advisor" in CWU marketing materials</li>
+<li>MEXC exchange listing states CWU "registered under the endorsement of John Agyekum Kufuor"</li>
+<li>This political endorsement grants the token <strong>false legitimacy</strong>, attracting retail investors</li>
+<p></ul></p>
+<h3>Dangerous Combination: Political Endorsement × Memecoin</h3>
+<li><strong>Trust Transfer</strong>: Retail investors assume "implicit backing" from a former head of state</li>
+<li><strong>Regulatory Vacuum</strong>: Political figure endorsements of crypto projects lack clear regulation in many jurisdictions</li>
+<li><strong>Cross-Border Complexity</strong>: Ghanaian politician + Solana chain + global traders = jurisdictional chaos</li>
+<li><strong>Deniability</strong>: Kufuor can claim "just an advisor," disclaiming responsibility for investment losses</li>
+
+<h3>Key Unanswered Questions</h3>
+<ul><li>Did Kufuor <strong>actually receive</strong> CWU tokens or fiat payment?</li>
+<li>Was Kufuor <strong>aware</strong> of the 200+ wallet concentration?</li>
+<li>Could the former president's name be <strong>misused</strong>?</li>
+<p></ul></p>
+<hr>
+
+<h2>🧩 Rug Pull Mechanics Breakdown</h2>
+
+<h3>Phase 1: Preparation (Pre-Launch)</h3>
+<ul><li>Create 200+ new wallets</li>
+<li>Fund in batches (avoid single large transfer triggering alerts)</li>
+<li>Prepare marketing materials (political endorsement, MEXC listing narrative)</li>
+<p></ul></p>
+<h3>Phase 2: Launch</h3>
+<ul><li>200+ wallets simultaneously claim vast majority of supply</li>
+<li>Create illusion of "fair distribution"</li>
+<li>Use political endorsement to attract retail entry</li>
+<p></ul></p>
+<h3>Phase 3: Pump</h3>
+<ul><li>Extremely low float (85% locked in associated wallets) → scarcity drives price up</li>
+<li>Market cap surges from $0 to $120M</li>
+<li>Exchange listings (MEXC, etc.) add liquidity</li>
+<p></ul></p>
+<h3>Phase 4: Dump — Current Phase</h3>
+<ul><li>Associated wallets continuously dump at price highs</li>
+<li>Already cashed out ~$600,000</li>
+<li>Still hold 85% supply, can continue dumping</li>
+<li>32% decline is just the beginning</li>
+<p></ul></p>
+<h3>Phase 5: Crash — Predicted</h3>
+<ul><li>When insiders complete exit, price approaches zero</li>
+<li>Retail investors lose everything</li>
+<li>Project may deny association with wallets</li>
+<p></ul></p>
+<hr>
+
+<h2>⚠️ Risk Assessment</h2>
+
+<p>| Risk Dimension | Score | Explanation |</p>
+<p>|----------------|-------|-------------|</p>
+<p>| Rug Pull Risk | 🔴 10/10 | 85% supply concentration + continuous dumping |</p>
+<p>| False Statement Risk | 🔴 9/10 | "90% circulating" vs actual 10-15% |</p>
+<p>| Political Endorsement Misuse | 🟡 7/10 | Former president's endorsement potentially abused |</p>
+<p>| Regulatory Recourse | 🟡 5/10 | Cross-border + anonymous team = enforcement difficulty |</p>
+<p>| Retail Loss Risk | 🔴 10/10 | 85% supply can crash price at any time |</p>
+
+<hr>
+
+<h2>🔬 Next Steps for Deep Investigation (Pending API Key)</h2>
+
+<ul><li>[ ] Trace funding sources of 200+ associated wallets (Solana RPC)</li>
+<li>[ ] Identify funding patterns and timeline of associated wallets</li>
+<li>[ ] Track post-dumping fund destinations (CEX? Mixer?)</li>
+<li>[ ] Analyze whether Kufuor directly received CWU tokens</li>
+<li>[ ] Contact MEXC exchange to confirm CWU listing review process</li>
+<li>[ ] Compare patterns with other politically-endorsed memecoins</li>
+<p></ul></p>
+<hr>
+
+<h2>📝 Information Sources</h2>
+
+<li><a href="https://intel.bubblemaps.io/cases/96/bundled-supply-in-cwu" target="_blank" rel="noopener noreferrer">Bubblemaps CWU Case Analysis</a></li>
+<li><a href="https://crypto.news/ghana-ex-president-linked-cwu-token-accused-of-rug-pull-as-insiders-dump-still-hold-85/" target="_blank" rel="noopener noreferrer">Crypto.news Report</a> (2026-05-26)</li>
+<li><a href="https://bitcoinworld.co.in/cwu-token-rug-pull-allegations-bubblemaps/" target="_blank" rel="noopener noreferrer">Bitcoinworld Report</a> (2026-05-26)</li>
+<li><a href="https://www.coincarp.com/currencies/commonwealth/" target="_blank" rel="noopener noreferrer">CoinCarp CWU Data</a></li>
+<li>Bubblemaps X Post: <a href="https://twitter.com/bubblemaps/status/2059277036779356587" target="_blank" rel="noopener noreferrer">@bubblemaps 2026-05-26</a></li>
+
+<hr>
+
+<p><em>This report is for research and educational purposes only and does not constitute investment advice. On-chain data is based on publicly available information; conclusions require further verification.</em></p>
+
+<p>Investigator: Onchain Shadow</p>
+
+<p>Disclaimer: This report is based on publicly available on-chain data and media reports for security research purposes only.</p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

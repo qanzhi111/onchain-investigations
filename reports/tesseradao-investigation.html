@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TesseraDAO Investigation: NFT Fractionalization Exploit | On-Chain Shadow</title>
+    <meta name="description" content="Analysis of the TesseraDAO NFT fractionalization exploit, tracing stolen funds and identifying attack vectors.">
+    <meta name="keywords" content="nft, fractionalization, exploit, tesseradao">
+    <meta property="og:title" content="TesseraDAO Investigation: NFT Fractionalization Exploit">
+    <meta property="og:description" content="Analysis of the TesseraDAO NFT fractionalization exploit, tracing stolen funds and identifying attack vectors.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/tesseradao-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>TesseraDAO Investigation: NFT Fractionalization Exploit</h1>
+            <div class="meta">
+                <span class="date">📅 2025-06-03</span>
+            </div>
+            <div class="tags">
+                <span class="tag">nft</span>
+                <span class="tag">fractionalization</span>
+                <span class="tag">exploit</span>
+                <span class="tag">tesseradao</span>
+            </div>
+            <div class="content">
+                <h1>TesseraDAO Security Incident Investigation Report</h1>
+
+<p><strong>Date:</strong> June 2, 2026  </p>
+<p><strong>Loss Amount:</strong> ~$2.5M USDT  </p>
+<p><strong>Status:</strong> Project Team Unresponsive</p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+
+<p>On June 1, 2026, TesseraDAO was attacked on BNB Chain. The attacker minted approximately 99 million TSR tokens and quickly dumped them, causing the token price to crash 99%, dropping from normal price to approximately $0.0002. The project team has not released any official statement to date.</p>
+
+<hr>
+
+<h2>Attack Vector Analysis</h2>
+
+<h3>Attack Path</h3>
+
+<li><strong>Minting Phase</strong>: Attacker minted 99,000,000 TSR tokens through the project's smart contract</li>
+<li><strong>Exchange Phase</strong>: Swapped TSR for approximately 2.5 million USDT on decentralized exchanges</li>
+<li><strong>Cross-Chain Phase</strong>: Bridged stolen funds from BNB Chain to Ethereum</li>
+<li><strong>Money Laundering Phase</strong>: Obfuscated 1,285.5 ETH transactions through Tornado Cash</li>
+
+<h3>Technical Details</h3>
+
+<p>| Metric | Data |</p>
+<p>|--------|------|</p>
+<p>| Attacker Address | <code>0x2201037A1755eC48eC5f00Fea21A10A9E56f2Dd8</code> (BSC) |</p>
+<p>| Minted Token Amount | 99,000,000 TSR |</p>
+<p>| Illicit Gains | ~2,500,000 USDT |</p>
+<p>| Tornado Cash Laundering | 1,285.5 ETH |</p>
+
+<hr>
+
+<h2>Key Suspicion: Likely Rug Pull</h2>
+
+<p>On-chain analysts strongly suspect this was not an external hack but <strong>insider involvement or privilege abuse</strong>:</p>
+
+<ul><li>Minting privileges and MultiTransfer functionality are exclusively controlled by deployer-related addresses</li>
+<li>Attacker address has connections to the project deployer</li>
+<li>Project team remains silent—a typical Rug Pull characteristic</li>
+<li>Not discovered and publicly disclosed by security firms until 19 hours later</li>
+<p></ul></p>
+<hr>
+
+<h2>2026 BNB Chain Attack Pattern Comparison</h2>
+
+<p>| Project | Date | Loss | Pattern |</p>
+<p>|---------|------|------|---------|</p>
+<p>| DxSale | Early June | $7.3M | Legacy architecture + ownership transfer |</p>
+<p>| TesseraDAO | June 2 | $2.5M | Mint+dump+suspected insider |</p>
+<p>| Specter | May | ~$2M | Token contract vulnerability |</p>
+
+<hr>
+
+<h2>Data Sources</h2>
+
+<ul><li>PeckShieldAlert: https://x.com/PeckShieldAlert/status/2061713210210988434</li>
+<li>CryptoCompass: https://cryptocompass.com/articles/tesseradao-hack-drains-2-5-million-as-tsr-token-crashes-nearly-99-on-bnb-chain</li>
+<li>BSCScan: https://bscscan.com/address/0x2201037A1755eC48eC5f00Fea21A10A9E56f2Dd8</li>
+<p></ul></p>
+<hr>
+
+<h2>Risk Warnings</h2>
+
+<li><strong>Beware of "Centralized Mint Authority"</strong>: If projects retain single-point minting capability, user funds are never safe</li>
+<li><strong>Pay Attention to Project Silence</strong>: Projects that don't respond after an attack are often心虚 (guilty) Rug Pulls</li>
+<li><strong>DeFi Security Requires Systematic Auditing</strong>: Pre-launch audits alone are insufficient for long-term security</li>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

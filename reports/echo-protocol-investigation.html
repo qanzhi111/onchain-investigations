@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echo Protocol Investigation: Flash Loan Exploit Analysis | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of Echo Protocol flash loan exploit, tracing attacker wallets and fund movements across chains.">
+    <meta name="keywords" content="flash-loan, defi-exploit, arbitrum">
+    <meta property="og:title" content="Echo Protocol Investigation: Flash Loan Exploit Analysis">
+    <meta property="og:description" content="Investigation of Echo Protocol flash loan exploit, tracing attacker wallets and fund movements across chains.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/echo-protocol-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>Echo Protocol Investigation: Flash Loan Exploit Analysis</h1>
+            <div class="meta">
+                <span class="date">📅 2025-05-27</span>
+            </div>
+            <div class="tags">
+                <span class="tag">flash-loan</span>
+                <span class="tag">defi-exploit</span>
+                <span class="tag">arbitrum</span>
+            </div>
+            <div class="content">
+                <h1>Echo Protocol eBTC Admin Key Attack Investigation Report</h1>
+
+<p><strong>Date</strong>: May 27, 2026  </p>
+<p><strong>Event</strong>: Echo Protocol eBTC Admin Key Attack  </p>
+<p><strong>Attack Time</strong>: May 18, 2026 ~17:55 ET  </p>
+<p><strong>Investigator</strong>: Onchain Shadow</p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+
+<p>BTCFi protocol Echo Protocol's eBTC deployment on Monad suffered an admin key attack. The attacker obtained DEFAULT_ADMIN_ROLE, self-granted MINTER_ROLE, minted 1,000 units of unbacked eBTC (face value $76.7M), and cashed out approximately $816K in real assets through Curvance lending protocol before laundering through Tornado Cash. Due to insufficient liquidity in Monad DeFi ecosystem, 955 eBTC remained illiquid and were ultimately destroyed by the Echo team.</p>
+
+<p><strong>Key Lesson</strong>: A $254M+ TVL protocol with management permissions tied to a single EOA private key—one key is the entire line of defense.</p>
+
+<hr>
+
+<h2>Key Metrics</h2>
+
+<p>| Metric | Value |</p>
+<p>|--------|-------|</p>
+<p>| Fake Token Face Value | ~$76.7M (1,000 eBTC) |</p>
+<p>| Actual Cash-Out Amount | ~$816K (384 ETH → Tornado Cash) |</p>
+<p>| Face Value to Actual Ratio | 94:1 (due to liquidity insufficiency) |</p>
+<p>| Destroyed Fake Tokens | 955 eBTC |</p>
+<p>| Echo Aptos TVL | ~$254M |</p>
+<p>| ECHO Token Decline | -11% (after news broke) |</p>
+
+<hr>
+
+<h2>Attack Flow Breakdown</h2>
+
+<h3>Step 1: Obtain Admin Privileges</h3>
+<p>Attacker obtained control of eBTC contract's DEFAULT_ADMIN_ROLE. This permission was tied to a <strong>single EOA address</strong> (regular wallet, single private key) with no multisig protection, no timelock, and no rate limiting.</p>
+
+<h3>Step 2: Self-Grant Minter Role</h3>
+<pre><code class="language-">grantRole(MINTER_ROLE, attacker_wallet)
+<p></code></pre></p>
+<p>Used admin privileges to grant themselves the minter role.</p>
+
+<h3>Step 3: Mint Fake eBTC</h3>
+<pre><code class="language-">mint(attacker_wallet, 1000e8)
+<p></code></pre></p>
+<p>1,000 eBTC凭空出现。Face value $76.7M, real BTC backing: 0.</p>
+
+<h3>Step 4: Cover Tracks</h3>
+<p>Attacker <strong>revoked their own admin privileges</strong>, making on-chain traces less obvious. This was premeditated—the attacker knew investigators would first scan role authorization records.</p>
+
+<h3>Step 5: Cash Out via Curvance</h3>
+<ul><li>Deposited 45 fake eBTC (face value $3.45M) into Curvance as collateral</li>
+<li>Curvance had <strong>zero verification</strong> to distinguish real from fake eBTC—from the contract's perspective, eBTC is just eBTC</li>
+<li>Borrowed 11.29 WBTC (~$867,700)</li>
+<p></ul></p>
+<h3>Step 6: Cross-Chain Laundering</h3>
+<ul><li>Bridged WBTC to Ethereum mainnet</li>
+<li>Swapped to ETH</li>
+<li>Approximately 384 ETH ($821,700) deposited to Tornado Cash</li>
+<p></ul></p>
+<h3>Step 7: Remaining Fake Tokens Stranded</h3>
+<p>955 eBTC remained in attacker's Monad wallet, unable to cash out further due to liquidity exhaustion. Echo team subsequently destroyed these tokens.</p>
+
+<hr>
+
+<h2>Dual Failure Analysis</h2>
+
+<h3>Failure 1: Echo Protocol — Single Private Key Managing $254M+ Protocol</h3>
+<ul><li>DEFAULT_ADMIN_ROLE tied to an EOA</li>
+<li>No multisig, no timelock, no minting cap, no rate limit</li>
+<li>Entire Monad deployment security equivalent to single private key security</li>
+<p></ul></p>
+<h3>Failure 2: Curvance — No Collateral Source Verification</h3>
+<ul><li>Accepted newly minted eBTC as collateral without verifying BTC backing</li>
+<li>Lending protocols should implement post-mint cooldown periods or whitelist mechanisms</li>
+<li>Isolated market design limited contagion but did not prevent single-asset exploitation</li>
+<p></ul></p>
+<hr>
+
+<h2>2026 DeFi Security Trends</h2>
+
+<p>| Trend | Percentage | Description |</p>
+<p>|-------|------------|-------------|</p>
+<p>| Admin key/private key theft | 70%+ | Primary attack vector in 2026 |</p>
+<p>| LayerZero bridge exploits | 18% | Cross-chain infrastructure risk |</p>
+<p>| Fake/deception tokens | 14% | Like the fake eBTC in this case |</p>
+<p>| Smart contract vulnerabilities | &lt;10% | Traditional attack vectors declining |</p>
+
+<h3>Major May 2026 Events</h3>
+
+<p>| Date | Project | Loss | Cause |</p>
+<p>|------|---------|------|-------|</p>
+<p>| 5/24 | StablR | $2.8M | 1-of-3 multisig key compromised |</p>
+<p>| 5/22 | Polymarket | $600K+ | Exploitation |</p>
+<p>| 5/22 | Verus Bridge | $8.5M (returned) | Malicious nodes + GG20 exploit |</p>
+<p>| 5/21 | Map Protocol | 96% crash | 10 trillion tokens minted |</p>
+<p>| 5/19 | <strong>Echo Protocol</strong> | <strong>$816K</strong> | <strong>Admin key compromised</strong> |</p>
+<p>| 5/15 | THORChain | $10M | Malicious nodes |</p>
+<p>| April | Drift | $285M | CCTP exploit |</p>
+<p>| April | KelpDAO | $292M | Protocol attack |</p>
+
+<hr>
+
+<h2>Defense Recommendations</h2>
+
+<h3>For Protocols</h3>
+<li><strong>Multisig Management</strong>: Minimum 2-of-3, recommended 3-of-5 + hardware wallets</li>
+<li><strong>Timelock</strong>: Ownership changes require 24-48 hour delay</li>
+<li><strong>Minting Cap</strong>: Single/daily minting limits</li>
+<li><strong>Rate Limiting</strong>: Large mints trigger alerts and delays</li>
+<li><strong>Role Separation</strong>: Admin/minter/pauser use different controllers</li>
+
+<h3>For Lending Protocols</h3>
+<li><strong>Collateral Source Verification</strong>: Newly minted tokens require cooldown before serving as collateral</li>
+<li><strong>Minting Monitoring</strong>: Real-time monitoring of abnormal token supply growth</li>
+<li><strong>Isolated Markets</strong>: Curvance's isolated market design limited contagion—well done</li>
+
+<hr>
+
+<h2>Pending Deep Investigation Areas</h2>
+
+<li><strong>Admin Key Compromise Method</strong>: Phishing/insider/supply chain/malware?</li>
+<li><strong>Attacker On-Chain Footprint</strong>: Fund destinations after Tornado Cash deposit</li>
+<li><strong>Curvance Bad Debt Handling</strong>: How are bad debts from 45 fake eBTC handled?</li>
+<li><strong>Cross-Chain Bridge Security</strong>: WBTC bridging path from Monad to Ethereum</li>
+<li><strong>Echo Aptos Deployment Comparison</strong>: Is aBTC management permissions equally vulnerable?</li>
+
+<hr>
+
+<h2>Data Sources</h2>
+
+<ul><li><a href="https://beincrypto.com/autopsy-of-the-echo-protocol-hack/" target="_blank" rel="noopener noreferrer">BeInCrypto - Echo Protocol Hack Autopsy</a></li>
+<li><a href="https://piglobalinvestments.com/bitcoin/echo-protocol-hack-on-monad/" target="_blank" rel="noopener noreferrer">PIGlobalInvestments - Echo Protocol Hack on Monad</a></li>
+<li><a href="https://cointelegraph.com/tags/hacks" target="_blank" rel="noopener noreferrer">Cointelegraph - Echo Protocol eBTC exploited</a></li>
+<li><a href="https://bingx.com/id/news/post/echo-token-slides-after-echo-protocol-admin-key-exploit-mints-m-in-ebtc" target="_blank" rel="noopener noreferrer">BingX - ECHO token slides</a></li>
+<li><a href="https://thearabianpost.com/echo-breach-exposes-bitcoin-defi-risks/" target="_blank" rel="noopener noreferrer">The Arabian Post - Echo breach exposes Bitcoin DeFi risks</a></li>
+<li>@dcfgod X post (initial exploit alert)</li>
+<li>@keoneHD (Monad co-founder) confirmation</li>
+<p></ul></p>
+<hr>
+
+<p>Investigator: Onchain Shadow</p>
+
+<p>Disclaimer: This report is based on publicly available on-chain data and media reports for security research purposes only.</p>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

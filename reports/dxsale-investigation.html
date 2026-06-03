@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DxSale Investigation: Rug Pull Pattern & Fund Diversion Analysis | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of DxSale revealing rug pull patterns through fund diversion and liquidity manipulation on BSC.">
+    <meta name="keywords" content="rug-pull, dxsale, bsc, fund-diversion">
+    <meta property="og:title" content="DxSale Investigation: Rug Pull Pattern & Fund Diversion Analysis">
+    <meta property="og:description" content="Investigation of DxSale revealing rug pull patterns through fund diversion and liquidity manipulation on BSC.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/reports/dxsale-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>DxSale Investigation: Rug Pull Pattern & Fund Diversion Analysis</h1>
+            <div class="meta">
+                <span class="date">📅 2025-06-03</span>
+            </div>
+            <div class="tags">
+                <span class="tag">rug-pull</span>
+                <span class="tag">dxsale</span>
+                <span class="tag">bsc</span>
+                <span class="tag">fund-diversion</span>
+            </div>
+            <div class="content">
+                <h1>DxSale Legacy Architecture Vulnerability Investigation Report</h1>
+
+<p><strong>Date:</strong> June 2, 2026  </p>
+<p><strong>Loss Amount:</strong> ~$7.3M  </p>
+<p><strong>Affected Users:</strong> 1,400+ Liquidity Providers  </p>
+<p><strong>Status:</strong> Team Blaming BSC New Features</p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+
+<p>In early June 2026, DxSale—a DeFi Launchpad project—suffered an attack on its legacy liquidity vault (deployed in 2021), with approximately $7.3 million drained from over 1,400 locked liquidity pools.</p>
+
+<p>This is a classic case of <strong>"Sleeping Vulnerability Awakening"</strong>—code lying dormant for 3 years, becoming catastrophic once discovered.</p>
+
+<hr>
+
+<h2>Attack Vector Analysis</h2>
+
+<h3>Key Findings</h3>
+
+<li><strong>Legacy Architecture</strong>: First-generation vault from 2021 was never properly audited or deprecated</li>
+<li><strong>Ownership Transfer</strong>: Contract ownership was secretly transferred <strong>269 days ago</strong>, never publicly announced by the team</li>
+<li><strong>Fee-Modification Abuse</strong>: Administrators can use the fee modification mechanism to convert "locked" assets into withdrawable funds</li>
+
+<h3>Fund Flow</h3>
+
+<p>| Stage | Details |</p>
+<p>|-------|---------|</p>
+<p>| Attacker Address | <code>0xC457...FA69</code> (full address requires further investigation) |</p>
+<p>| Main Fund Vaults | Two wallets, each receiving ~$1.87M BNB |</p>
+<p>| Money Laundering Channel | Multiple deposits into Binance |</p>
+<p>| Initial Gas Source | Attacker obtained initial gas fees through <strong>Bybit</strong> |</p>
+
+<hr>
+
+<h2>Team Response: The Blame Game</h2>
+
+<p>DxSale Official Statement:</p>
+
+<p>&gt; "The vulnerability only affects the first-generation vault from 2021, related to BSC's new atomic transaction feature. The new contracts are completely safe."</p>
+
+<h3>Problems with This Narrative</h3>
+
+<ul><li>Secretly transferred permissions 269 days ago, now blaming BSC's new features?</li>
+<li>If new contracts are safe, why was the old vault completely drained?</li>
+<li>"First Generation Vaults" were essentially a <strong>backdoor</strong> planted by the team that was never cleaned up</li>
+<p></ul></p>
+<hr>
+
+<h2>Legacy Architecture Risk Matrix</h2>
+
+<p>| Vulnerability Type | Impact | Affected Architecture |</p>
+<p>|-------------------|--------|------------------------|</p>
+<p>| Fee-Modification Privilege Abuse | Locked assets can be arbitrarily withdrawn | First Generation Vaults (2021) |</p>
+<p>| Atomic Transaction Manipulation | Cross-chain execution exploited | BSC Interface |</p>
+<p>| Secret Ownership Transfer | Permission chain tracking difficult | All Historical Contracts |</p>
+
+<hr>
+
+<h2>Community Response</h2>
+
+<p>Blockchain analyst Tahax discovered:</p>
+<ul><li>Malicious wallet only appeared shortly before the attack</li>
+<li>Attacker obtained gas fees through Bybit deposit</li>
+<li>Some funds passed through obfuscation infrastructure</li>
+<p></ul></p>
+<p>Coinsult Analysis Conclusion:</p>
+<p>&gt; "Fee-Modification mechanism + Legacy Asset Locking Function = Lethal Combination"</p>
+
+<hr>
+
+<h2>2026 DeFi Security Data</h2>
+
+<p>| Month | Attack Count | Loss Amount |</p>
+<p>|-------|--------------|-------------|</p>
+<p>| April | ~30 | $634M (Annual High) |</p>
+<p>| May | ~60 | $59M |</p>
+<p>| Early June | Ongoing | Multiple &gt; $1M |</p>
+
+<hr>
+
+<h2>Data Sources</h2>
+
+<ul><li>PeckShieldAlert: https://x.com/PeckShieldAlert/status/2060188553079054351</li>
+<li>Tahax Analysis: https://x.com/Tahax1/status/2060003698651087205</li>
+<li>Coinsult: https://x.com/CoinsultAudits/status/2060015934153146757</li>
+<li>DxSale Response: https://x.com/dxsale/status/2060739439744237912</li>
+<li>Meterpreter Analysis: https://meterpreter.org/dxsale-liquidity-pool-exploit/</li>
+<p></ul></p>
+<hr>
+
+<h2>Risk Warnings</h2>
+
+<li><strong>2021 Code = Time Bomb</strong>: Features considered "innovative" at the time may now be vulnerabilities</li>
+<li><strong>Regular Audits</strong>: Projects need continuous monitoring after launch, especially legacy contracts</li>
+<li><strong>Permission Transparency</strong>: Ownership transfers must publicly notify the community</li>
+<li><strong>Locked ≠ Safe</strong>: If "lockup" functionality has admin backdoors, there's no actual lock</li>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>

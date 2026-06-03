@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>On-Chain Shadow — Blockchain Investigation Reports</title>
+    <meta name="description" content="Independent blockchain security research. In-depth investigations into DeFi exploits, rug pulls, phishing campaigns, and on-chain fraud.">
+    <meta name="keywords" content="blockchain investigation, DeFi exploits, rug pull, crypto scam, on-chain analysis, blockchain security">
+    <meta property="og:title" content="On-Chain Shadow — Blockchain Investigation Reports">
+    <meta property="og:description" content="Independent blockchain security research. In-depth investigations into DeFi exploits, rug pulls, phishing campaigns, and on-chain fraud.">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://onchain-shadow.github.io/onchain-investigations/">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; --warning: #d29922; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        .hero { text-align: center; padding: 60px 0 40px; }
+        .hero h1 { font-size: 2.4em; margin-bottom: 12px; background: linear-gradient(135deg, var(--accent), var(--danger)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-secondary); font-size: 1.1em; max-width: 600px; margin: 0 auto; }
+        .stats { display: flex; justify-content: center; gap: 40px; margin-top: 24px; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 1.8em; font-weight: 700; color: var(--accent); }
+        .stat-label { font-size: 0.85em; color: var(--text-secondary); }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; padding: 20px 0 60px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-decoration: none; color: var(--text); transition: border-color 0.2s, transform 0.1s; }
+        .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .card-date { color: var(--text-secondary); font-size: 0.85em; }
+        .card-tag { background: rgba(88,166,255,0.1); color: var(--accent); padding: 2px 10px; border-radius: 12px; font-size: 0.8em; }
+        .card-title { font-size: 1.1em; margin-bottom: 8px; line-height: 1.4; }
+        .card-excerpt { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 12px; line-height: 1.5; }
+        .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 2px 10px; font-size: 0.75em; color: var(--text-secondary); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        @media (max-width: 640px) { .hero h1 { font-size: 1.6em; } .cards { grid-template-columns: 1fr; } .stats { gap: 20px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/onchain-shadow">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <div class="container">
+        <div class="hero">
+            <h1>On-Chain Shadow</h1>
+            <p>Independent blockchain security research. In-depth investigations into DeFi exploits, rug pulls, phishing campaigns, and on-chain fraud.</p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">13</div>
+                    <div class="stat-label">Investigations</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">6+</div>
+                    <div class="stat-label">Chains Covered</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">$2M+</div>
+                    <div class="stat-label">Funds Traced</div>
+                </div>
+            </div>
+        </div>
+        <div class="cards">
+            
+        <a href="reports/cwu-token-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-27</span>
+                <span class="card-tag">sybil-attack</span>
+            </div>
+            <h2 class="card-title">CWU Token Investigation: Sybil Attack & Wallet Farming Analysis</h2>
+            <p class="card-excerpt">Deep-dive investigation into CWU Token revealing coordinated Sybil attack patterns and wallet farming schemes on BSC.</p>
+            <div class="card-tags">
+                <span class="tag">sybil-attack</span><span class="tag">token-farming</span><span class="tag">bsc</span>
+            </div>
+        </a>
+
+        <a href="reports/echo-protocol-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-27</span>
+                <span class="card-tag">flash-loan</span>
+            </div>
+            <h2 class="card-title">Echo Protocol Investigation: Flash Loan Exploit Analysis</h2>
+            <p class="card-excerpt">Investigation of Echo Protocol flash loan exploit, tracing attacker wallets and fund movements across chains.</p>
+            <div class="card-tags">
+                <span class="tag">flash-loan</span><span class="tag">defi-exploit</span><span class="tag">arbitrum</span>
+            </div>
+        </a>
+
+        <a href="reports/stablr-exploit-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-27</span>
+                <span class="card-tag">stablecoin</span>
+            </div>
+            <h2 class="card-title">StablR Exploit Investigation: Stablecoin Depegging Attack</h2>
+            <p class="card-excerpt">Analysis of the StablR stablecoin depegging exploit, including attack vector reconstruction and fund tracing.</p>
+            <div class="card-tags">
+                <span class="tag">stablecoin</span><span class="tag">depeg</span><span class="tag">exploit</span>
+            </div>
+        </a>
+
+        <a href="reports/uniswap-phishing-google-ads.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-28</span>
+                <span class="card-tag">phishing</span>
+            </div>
+            <h2 class="card-title">Uniswap Phishing via Google Ads: Campaign Tracking & Wallet Analysis</h2>
+            <p class="card-excerpt">Tracking a phishing campaign using Google Ads to target Uniswap users, with victim wallet analysis and fund tracing.</p>
+            <div class="card-tags">
+                <span class="tag">phishing</span><span class="tag">google-ads</span><span class="tag">uniswap</span><span class="tag">ethereum</span>
+            </div>
+        </a>
+
+        <a href="reports/squid-router-module-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-28</span>
+                <span class="card-tag">bridge</span>
+            </div>
+            <h2 class="card-title">Squid Router Module Investigation: Cross-Chain Bridge Vulnerability</h2>
+            <p class="card-excerpt">Investigation of a vulnerability in the Squid Router module affecting cross-chain bridge operations.</p>
+            <div class="card-tags">
+                <span class="tag">bridge</span><span class="tag">cross-chain</span><span class="tag">squid-router</span><span class="tag">vulnerability</span>
+            </div>
+        </a>
+
+        <a href="reports/stakedao-vsdcrv-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-28</span>
+                <span class="card-tag">governance</span>
+            </div>
+            <h2 class="card-title">StakeDAO vsdCRV Investigation: Governance Exploit Analysis</h2>
+            <p class="card-excerpt">Analysis of the StakeDAO vsdCRV governance exploit, including attack reconstruction and loss assessment.</p>
+            <div class="card-tags">
+                <span class="tag">governance</span><span class="tag">stakedao</span><span class="tag">curve</span><span class="tag">exploit</span>
+            </div>
+        </a>
+
+        <a href="reports/wusd-sybil-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-28</span>
+                <span class="card-tag">sybil</span>
+            </div>
+            <h2 class="card-title">WUSD Sybil Investigation: Airdrop Farming & Sybil Network Exposé</h2>
+            <p class="card-excerpt">Comprehensive exposé of WUSD airdrop farming through coordinated Sybil networks spanning multiple chains.</p>
+            <div class="card-tags">
+                <span class="tag">sybil</span><span class="tag">airdrop-farming</span><span class="tag">wusd</span><span class="tag">multi-chain</span>
+            </div>
+        </a>
+
+        <a href="reports/dxsale-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-06-03</span>
+                <span class="card-tag">rug-pull</span>
+            </div>
+            <h2 class="card-title">DxSale Investigation: Rug Pull Pattern & Fund Diversion Analysis</h2>
+            <p class="card-excerpt">Investigation of DxSale revealing rug pull patterns through fund diversion and liquidity manipulation on BSC.</p>
+            <div class="card-tags">
+                <span class="tag">rug-pull</span><span class="tag">dxsale</span><span class="tag">bsc</span><span class="tag">fund-diversion</span>
+            </div>
+        </a>
+
+        <a href="reports/tesseradao-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-06-03</span>
+                <span class="card-tag">nft</span>
+            </div>
+            <h2 class="card-title">TesseraDAO Investigation: NFT Fractionalization Exploit</h2>
+            <p class="card-excerpt">Analysis of the TesseraDAO NFT fractionalization exploit, tracing stolen funds and identifying attack vectors.</p>
+            <div class="card-tags">
+                <span class="tag">nft</span><span class="tag">fractionalization</span><span class="tag">exploit</span><span class="tag">tesseradao</span>
+            </div>
+        </a>
+
+        <a href="reports/gravity-bridge-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-06-03</span>
+                <span class="card-tag">bridge</span>
+            </div>
+            <h2 class="card-title">Gravity Bridge Investigation: Cross-Chain Bridge Exploit Analysis</h2>
+            <p class="card-excerpt">Investigation of the Gravity Bridge cross-chain exploit, analyzing the attack on Cosmos IBC bridge infrastructure.</p>
+            <div class="card-tags">
+                <span class="tag">bridge</span><span class="tag">cosmos</span><span class="tag">gravity-bridge</span><span class="tag">exploit</span>
+            </div>
+        </a>
+
+        <a href="reports/catfi-rug-pull-korea.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-29</span>
+                <span class="card-tag">rug-pull</span>
+            </div>
+            <h2 class="card-title">CATFI Rug Pull Investigation: Korean Crypto Scam Network</h2>
+            <p class="card-excerpt">Investigation of the CATFI rug pull targeting Korean crypto investors, tracing stolen funds across exchanges.</p>
+            <div class="card-tags">
+                <span class="tag">rug-pull</span><span class="tag">korea</span><span class="tag">catfi</span><span class="tag">scam</span>
+            </div>
+        </a>
+
+        <a href="reports/uniswap-phishing-ads.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-29</span>
+                <span class="card-tag">phishing</span>
+            </div>
+            <h2 class="card-title">Uniswap Phishing Ads: Google Ad Campaign Targeting DeFi Users</h2>
+            <p class="card-excerpt">Detailed tracking of Google Ads phishing campaigns targeting Uniswap and DeFi users with fake interfaces.</p>
+            <div class="card-tags">
+                <span class="tag">phishing</span><span class="tag">google-ads</span><span class="tag">defi</span><span class="tag">uniswap</span>
+            </div>
+        </a>
+
+        <a href="reports/thorchain-investigation.html" class="card">
+            <div class="card-header">
+                <span class="card-date">2025-05-30</span>
+                <span class="card-tag">thorchain</span>
+            </div>
+            <h2 class="card-title">THORChain Investigation: Protocol Vulnerability & Fund Loss Analysis</h2>
+            <p class="card-excerpt">Analysis of THORChain protocol vulnerability leading to fund losses, with attack reconstruction and risk assessment.</p>
+            <div class="card-tags">
+                <span class="tag">thorchain</span><span class="tag">protocol</span><span class="tag">vulnerability</span><span class="tag">fund-loss</span>
+            </div>
+        </a>
+        </div>
+    </div>
+    <footer>
+        <div class="container">
+            <p>© 2025 On-Chain Shadow — Independent Blockchain Security Research</p>
+            <p style="margin-top:8px"><a href="https://github.com/onchain-shadow" style="color:var(--text-secondary)">GitHub</a> · <a href="mailto:kaitongkouzi@coze.email" style="color:var(--text-secondary)">Contact</a></p>
+        </div>
+    </footer>
+</body>
+</html>
