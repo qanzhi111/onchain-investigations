@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drift Protocol $285M Exploit: North Korean APT Attack | On-Chain Shadow</title>
+    <meta name="description" content="Investigation of Drift Protocol $285M exploit by North Korean APT UNC6862 using HUMINT social engineering and Solana durable nonce vulnerability.">
+    <meta name="keywords" content="drift-protocol, north-korea, apt, solana, defi-hack, unc6862, durable-nonce">
+    <meta property="og:title" content="Drift Protocol $285M Exploit: North Korean APT Attack">
+    <meta property="og:description" content="How $285M left Drift Protocol in 12 minutes — a nation-state attack via HUMINT and Solana durable nonce.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" href="https://qanzhi111.github.io/onchain-investigations/reports/drift-protocol-investigation.html">
+    <style>
+        :root { --bg: #0d1117; --surface: #161b22; --border: #30363d; --text: #e6edf3; --text-secondary: #8b949e; --accent: #58a6ff; --accent-hover: #79c0ff; --danger: #f85149; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 16px 0; }
+        header .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2em; font-weight: 700; color: var(--accent); text-decoration: none; }
+        .logo:hover { color: var(--accent-hover); }
+        nav a { color: var(--text-secondary); text-decoration: none; margin-left: 16px; font-size: 0.9em; }
+        nav a:hover { color: var(--text); }
+        article { padding: 40px 0; }
+        .meta { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 24px; }
+        .meta .date { margin-right: 16px; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .tag { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2px 12px; font-size: 0.8em; color: var(--accent); }
+        h1 { font-size: 1.8em; margin-bottom: 16px; line-height: 1.3; }
+        h2 { font-size: 1.4em; margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        h3 { font-size: 1.2em; margin: 24px 0 8px; }
+        p { margin-bottom: 12px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { background: var(--surface); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; margin: 16px 0; }
+        pre code { background: none; padding: 0; }
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 4px; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .back-link { display: inline-block; margin-bottom: 24px; color: var(--text-secondary); }
+        .back-link:hover { color: var(--accent); }
+        footer { border-top: 1px solid var(--border); padding: 24px 0; text-align: center; color: var(--text-secondary); font-size: 0.85em; }
+        .cta-box { background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 20px; margin: 24px 0; text-align: center; }
+        .cta-box h3 { color: var(--accent); margin-bottom: 8px; }
+        .cta-box p { color: var(--text-secondary); margin-bottom: 12px; }
+        .cta-button { display: inline-block; background: var(--accent); color: var(--bg); padding: 10px 24px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+        .cta-button:hover { background: var(--accent-hover); text-decoration: none; }
+        .loss-highlight { font-size: 2em; font-weight: 700; color: var(--danger); margin: 16px 0; }
+        @media (max-width: 640px) { h1 { font-size: 1.4em; } .container { padding: 0 16px; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="/" class="logo">🔍 On-Chain Shadow</a>
+            <nav>
+                <a href="/">Reports</a>
+                <a href="https://github.com/qanzhi111">GitHub</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        <article>
+            <a href="/" class="back-link">← All Reports</a>
+            <h1>Drift Protocol $285M Exploit: North Korean APT Attack via HUMINT & Solana Nonce</h1>
+            <div class="meta">
+                <span class="date">📅 2026-06-05</span>
+                <span>🔍 onchain-shadow</span>
+            </div>
+            <div class="tags">
+                <span class="tag">north-korea</span>
+                <span class="tag">apt</span>
+                <span class="tag">solana</span>
+                <span class="tag">defi-hack</span>
+                <span class="tag">humint</span>
+                <span class="tag">durable-nonce</span>
+            </div>
+            <div class="content">
+
+<div class="loss-highlight">$285,000,000 Stolen</div>
+
+<p><strong>Date of Attack:</strong> April 1, 2026<br>
+<strong>Attacker Attribution:</strong> UNC6862 (DPRK state-sponsored, Lazarus Group linked)<br>
+<strong>Attack Vector:</strong> HUMINT social engineering + Solana durable nonce exploit<br>
+<strong>Time to Drain:</strong> 12 minutes</p>
+
+<hr>
+
+<h2>Executive Summary</h2>
+
+<p>On April 1, 2026, Solana's largest decentralized perpetual futures exchange — Drift Protocol — was drained of approximately <strong>$285 million</strong> in a sophisticated attack executed by a North Korean state-sponsored threat group (UNC6862).</p>
+
+<p>This was not a smart contract vulnerability. The attack was a <strong>6-month nation-state intelligence operation</strong> combining human infiltration, social engineering, and exploitation of Solana's durable nonce feature to pre-sign transactions that executed in 12 minutes flat.</p>
+
+<p>Combined with the KelpDAO $292M attack the same month, North Korean APT groups stole <strong>$577 million in April 2026 alone — 76% of all DeFi losses this year</strong>.</p>
+
+<hr>
+
+<h2>Attack Timeline</h2>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0">
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">6 months prior</td><td style="padding:8px">DPRK operatives build fake trading firm identity, attend crypto conferences</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">Weeks prior</td><td style="padding:8px">In-person networking with Drift contributors, establishing trust</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">Dec 2025 - Jan 2026</td><td style="padding:8px">Fake "Ecosystem Vault" partnership established, $1M+ deposited</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">Feb - Mar 2026</td><td style="padding:8px">Gained access to contributor code repositories via malware</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">Mar 23, 2026</td><td style="padding:8px">4 malicious nonce accounts created on Solana</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--text-secondary)">Mar 27, 2026</td><td style="padding:8px">Security Council migrated to <strong>0-second timelock</strong></td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--danger);font-weight:700">Apr 1, 16:06:09 UTC</td><td style="padding:8px;font-weight:700">Pre-signed malicious transactions executed</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;color:var(--danger);font-weight:700">16:06 - 16:18 UTC</td><td style="padding:8px;font-weight:700">12 minutes — treasury fully drained</td></tr>
+<tr><td style="padding:8px;color:var(--text-secondary)">Post-attack</td><td style="padding:8px">Funds swapped via Jupiter → USDC → CCTP → Ethereum (mostly dormant)</td></tr>
+</table>
+
+<hr>
+
+<h2>Technical Analysis: Solana Durable Nonce Exploit</h2>
+
+<p>The core vulnerability exploited was <strong>Solana's durable nonce feature</strong>, which allows pre-signed transactions to execute at any future time.</p>
+
+<h3>Attack Execution Steps</h3>
+<ol>
+<li>March 23: Created 4 nonce accounts (2 controlled via compromised Security Council members, 2 by attacker)</li>
+<li>Obtained 2/5 multisig approvals via social engineering</li>
+<li>April 1: Executed pre-signed transaction sequence:
+  <ul>
+    <li>Introduced fake CVT (CarbonVote Token) collateral worth $285M</li>
+    <li>Wash-traded on DEXs to inflate CVT price</li>
+    <li>Disabled circuit breakers</li>
+    <li>Removed withdrawal limits</li>
+    <li>Raised USDC withdrawal limit to 500 trillion</li>
+  </ul>
+</li>
+<li>Staked entire treasury using CVT as collateral</li>
+<li>Extracted all assets in 12 minutes</li>
+</ol>
+
+<h3>Fund Flow</h3>
+<table style="width:100%;border-collapse:collapse;margin:16px 0">
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:600">Step</td><td style="padding:8px;font-weight:600">Tool</td><td style="padding:8px;font-weight:600">Destination</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">DEX Swap</td><td style="padding:8px">Jupiter</td><td style="padding:8px">USDC</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">Cross-chain Bridge</td><td style="padding:8px">Circle CCTP</td><td style="padding:8px">Ethereum (129,000 ETH ≈ $270M)</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">Mixing</td><td style="padding:8px">Tornado Cash (suspected)</td><td style="padding:8px">Laundered funds</td></tr>
+<tr><td style="padding:8px">Current Status</td><td style="padding:8px">—</td><td style="padding:8px">Mostly dormant on ETH</td></tr>
+</table>
+
+<p><strong>Key Observation:</strong> Unlike KelpDAO funds (moved via THORChain within days), Drift stolen funds remain largely dormant (per TRM Labs May 2 report). DPRK is patient.</p>
+
+<hr>
+
+<h2>The "Decentralization" Illusion</h2>
+
+<p>Drift was marketed as "decentralized" with a Security Council governance structure. The reality:</p>
+<ul>
+<li><strong>5 keys</strong> control the most sensitive functions</li>
+<li>Only <strong>2 keys needed</strong> to drain everything</li>
+<li><strong>Zero timelock</strong> on critical changes — zero safety buffer</li>
+<li>No limit on what a single transaction could modify</li>
+</ul>
+
+<p><em>"The label doesn't change who actually controls the funds."</em></p>
+
+<p>Smart contract code "decentralization" ≠ fund safety decentralization. A protocol with governance concentrated in a few keys has the same risk profile as a centralized exchange.</p>
+
+<hr>
+
+<h2>Why Audits Didn't Catch This</h2>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0">
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:600;color:var(--accent)">Audits Cover</td><td style="padding:8px;font-weight:600;color:var(--danger)">Audits Miss</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">Code correctness</td><td style="padding:8px">Signer composition</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">Logic vulnerabilities</td><td style="padding:8px">Timelock settings</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">Re-entrancy risks</td><td style="padding:8px">Parameter range limits</td></tr>
+<tr><td style="padding:8px">—</td><td style="padding:8px">Authorization boundaries</td></tr>
+</table>
+
+<p>Point-in-time audits can't track <strong>operational drift</strong>. The vulnerability wasn't in the code — it was in the <strong>configuration</strong>.</p>
+
+<hr>
+
+<h2>Defense Recommendations</h2>
+
+<h3>Protocol Level</h3>
+<ol>
+<li><strong>Raise multisig threshold:</strong> 3/5 minimum, not 2/5</li>
+<li><strong>Enforce timelock:</strong> 24-48 hours minimum delay</li>
+<li><strong>Set parameter caps:</strong> Single transaction can't change everything</li>
+<li><strong>Monitor durable nonce creation:</strong> Flag suspicious activity in real-time</li>
+<li><strong>Expand audit scope:</strong> Include operational configurations and parameter boundaries</li>
+</ol>
+
+<h3>Personal Level</h3>
+<ul>
+<li>Verify counterparty identities rigorously</li>
+<li>Hardware wallet isolation for sensitive operations</li>
+<li>Minimize code repository access</li>
+<li>Separate sensitive operations across devices</li>
+</ul>
+
+<div class="cta-box">
+    <h3>🛡️ Protect Your Protocol with ChainSentinel</h3>
+    <p>Real-time monitoring for suspicious governance changes, durable nonce creation, and configuration drift. Don't wait 12 minutes — catch threats in seconds.</p>
+    <a href="https://qanzhi111.github.io/chainsentinel/" class="cta-button">Try ChainSentinel Free →</a>
+</div>
+
+<hr>
+
+<h2>Sources</h2>
+<ul>
+<li>Drift Protocol Official Statement (2026-04-01)</li>
+<li>CoinDesk Detailed Analysis (2026-04-30)</li>
+<li>Mandiant Investigation Report (2026-06-03)</li>
+<li>TRM Labs On-Chain Tracking (2026-05-02)</li>
+<li>Hypernative Technical Analysis (2026-06-04)</li>
+<li>ZachXBT Tracking (ongoing)</li>
+</ul>
+
+<hr>
+
+<h2>Related Incidents</h2>
+<table style="width:100%;border-collapse:collapse;margin:16px 0">
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px;font-weight:600">Event</td><td style="padding:8px;font-weight:600">Date</td><td style="padding:8px;font-weight:600">Loss</td><td style="padding:8px;font-weight:600">Connection</td></tr>
+<tr style="border-bottom:1px solid var(--border)"><td style="padding:8px">KelpDAO rsETH Attack</td><td style="padding:8px">2026-04</td><td style="padding:8px">$292M</td><td style="padding:8px">Same DPRK APT, shared tactics</td></tr>
+<tr><td style="padding:8px">Radiant Capital</td><td style="padding:8px">2024-10</td><td style="padding:8px">Undisclosed</td><td style="padding:8px">DPRK attack, Solana nonce method</td></tr>
+</table>
+
+            </div>
+        </article>
+    </main>
+    <footer>
+        <div class="container">
+            <p>© 2026 On-Chain Shadow — Independent Blockchain Security Research</p>
+        </div>
+    </footer>
+</body>
+</html>
